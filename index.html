@@ -92,10 +92,26 @@ async function logout(){
  await fetch("/api/logout",{method:"POST"});
  location.reload();
 }
+// Phone photos are often too big to upload, so shrink them first
+async function shrinkPhoto(file){
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  const supported=["image/jpeg","image/png","image/webp"].includes(file.type);
+  if(supported&&scale===1&&file.size<1024*1024)return file;
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  const context=canvas.getContext("2d");
+  context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(done=>canvas.toBlob(done,"image/jpeg",0.85));
+  return blob?new File([blob],"photo.jpg",{type:"image/jpeg"}):file;
+ }catch{return file;}
+}
 async function save(){
  const fd=new FormData();
  ["name","category","quantity","price","phone","address","description"].forEach(k=>fd.append(k,$(k).value));
- if($("image").files[0])fd.append("image",$("image").files[0]);
+ if($("image").files[0])fd.append("image",await shrinkPhoto($("image").files[0]));
  const url=editing?"/api/materials/"+editing:"/api/materials";
  const r=await fetch(url,{method:editing?"PUT":"POST",body:fd});
  const d=await r.json();$("savemsg").textContent=d.message||d.error;
