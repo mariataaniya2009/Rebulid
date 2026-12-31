@@ -1,497 +1,446 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const { rateLimit } = require("express-rate-limit");
-const { createClient } = require("@libsql/client");
+const rateLimit = require("express-rate-limit");
+const Database = require("better-sqlite3");
 const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 const crypto = require("crypto");
+const admin = require("firebase-admin");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Vercel sits in front of the app as a proxy, so trust it for the visitor's IP
-if (process.env.VERCEL) app.set("trust proxy", 1);
+const DATA = process.env.DATA_DIR || __dirname;
+const UPLOADS = path.join(DATA, "uploads");
 
-// ----------------------------------
-// DATABASE AND IMAGE STORAGE
-// ----------------------------------
+fs.mkdirSync(UPLOADS, { recursive: true });
 
-// Turso when deployed, a local SQLite file otherwise. Photos are stored in the
-// database too: Vercel's filesystem is read-only, so nothing can be saved there.
-// (better-sqlite3 and an uploads folder do NOT work on Vercel.)
-let dbReady;
-
-async function connect() {
-
-  const url = process.env.TURSO_DATABASE_URL ||
-    (process.env.VERCEL ? "" : "file:rebuild.db");
-
-  if (!url) {
-    const error = new Error("Database is not configured.");
-    error.status = 503;
-    error.expose = true;
-    throw error;
-  }
-
-  const db = createClient({
-    url,
-    authToken: process.env.TURSO_AUTH_TOKEN
-  });
-
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS materials (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      category TEXT NOT NULL,
-      quantity TEXT DEFAULT '',
-      location TEXT NOT NULL,
-      description TEXT NOT NULL,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-      image_path TEXT
-    )
-  `);
-
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS material_images (
-      id TEXT PRIMARY KEY,
-      mime_type TEXT NOT NULL,
-      data BLOB NOT NULL
-    )
-  `);
-
-  // Tables created before photos existed don't have this column yet
-  const { rows: columns } = await db.execute(
-    "PRAGMA table_info(materials)"
-  );
-
-  if (!columns.some(column => column.name === "image_path")) {
-    try {
-      await db.execute(
-        "ALTER TABLE materials ADD COLUMN image_path TEXT"
-      );
-    } catch (error) {
-      // Another instance may have added it at the same moment
-      if (!/duplicate column/i.test(error.message)) throw error;
-    }
-  }
-
-  return db;
+// Firebase Admin authentication
+if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+    throw new Error("Set FIREBASE_SERVICE_ACCOUNT");
 }
 
-// Connect once and reuse it; if connecting fails, the next request tries again
-function getDb() {
-  if (!dbReady) {
-    dbReady = connect().catch(error => {
-      dbReady = undefined;
-      throw error;
-    });
-  }
-  return dbReady;
-}
-
-// ----------------------------------
-// MIDDLEWARE
-// ----------------------------------
-
-const allowedOrigins = [
-  "http://localhost:5500",
-  "http://127.0.0.1:5500",
-  "http://localhost:5173",
-  "https://rebulid.vercel.app"
-];
-
-app.use(helmet({
-  crossOriginResourcePolicy: {
-    policy: "cross-origin"
-  }
-}));
-
-// Pages on the same domain as this API always work; these are the others
-app.use(cors({ origin: allowedOrigins }));
-
-app.use(express.json({ limit: "20kb" }));
-
-// ----------------------------------
-// GET ONE PHOTO
-// (before the rate limit, since one page loads many photos)
-// ----------------------------------
-
-app.get("/api/images/:id", async function(req, res) {
-
-  const db = await getDb();
-
-  const { rows: [image] } = await db.execute({
-    sql: "SELECT mime_type, data FROM material_images WHERE id = ?",
-    args: [req.params.id]
-  });
-
-  if (!image) {
-    return res.status(404).json({
-      error: "Image not found."
-    });
-  }
-
-  // A photo never changes, so browsers and Vercel can cache it
-  res.set("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
-  res.type(image.mime_type).send(Buffer.from(image.data));
-
+admin.initializeApp({
+    credential: admin.credential.cert(
+        JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
+    )
 });
 
-app.use("/api", rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 120
-}));
-
-// ----------------------------------
-// MATERIAL CATEGORIES
-// ----------------------------------
-
-const categories = [
-  "Wood",
-  "Electronics",
-  "Fabric",
-  "Plastic",
-  "Paper",
-  "Other"
-];
-
-// ----------------------------------
-// IMAGE UPLOAD CONFIGURATION
-// ----------------------------------
-
-const upload = multer({
-
-  storage: multer.memoryStorage(),
-
-  limits: {
-    // Vercel rejects requests above 4.5 MB
-    fileSize: 4 * 1024 * 1024,
-    files: 1
-  },
-
-  fileFilter: function(req, file, callback) {
-
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
-    if (!allowedTypes.includes(file.mimetype)) {
-      return callback(
-        new Error("Only JPG, PNG and WEBP images are allowed.")
-      );
-    }
-
-    callback(null, true);
-  }
-
-});
-
-// ----------------------------------
-// HEALTH CHECK
-// ----------------------------------
-
-app.get("/api/health", function(req, res) {
-
-  res.json({
-    status: "Server running",
-    project: "ReBuild"
-  });
-
-});
-
-// ----------------------------------
-// GET ALL MATERIALS
-// ----------------------------------
-
-app.get("/api/materials", async function(req, res) {
-
-  try {
-
-    const db = await getDb();
-
-    const { rows: materials } = await db.execute(
-      "SELECT * FROM materials ORDER BY id DESC"
-    );
-
-    res.json({
-      count: materials.length,
-      materials: materials
-    });
-
-  } catch (error) {
-
-    console.error(error);
-
-    res.status(500).json({
-      error: "Unable to fetch materials."
-    });
-
-  }
-
-});
-
-// ----------------------------------
-// SEARCH AND FILTER MATERIALS
-// ----------------------------------
-
-app.get("/api/search", async function(req, res) {
-
-  try {
-
-    const search = String(req.query.q || "")
-      .trim()
-      .toLowerCase();
-
-    const category = String(
-      req.query.category || "All"
-    ).trim();
-
-    const db = await getDb();
-
-    const { rows } = await db.execute(
-      "SELECT * FROM materials ORDER BY id DESC"
-    );
-
-    const materials = rows.filter(item => {
-
-      const matchesSearch =
-        item.name.toLowerCase().includes(search) ||
-        item.description.toLowerCase().includes(search) ||
-        item.location.toLowerCase().includes(search);
-
-      const matchesCategory =
-        category === "All" ||
-        !category ||
-        item.category === category;
-
-      return matchesSearch && matchesCategory;
-
-    });
-
-    res.json(materials);
-
-  } catch (error) {
-
-    console.error(error);
-
-    res.status(500).json({
-      error: "Search failed."
-    });
-
-  }
-
-});
-
-// ----------------------------------
-// GET ONE MATERIAL
-// ----------------------------------
-
-app.get("/api/materials/:id", async function(req, res) {
-
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id < 1) {
-    return res.status(400).json({
-      error: "Invalid material ID."
-    });
-  }
-
-  const db = await getDb();
-
-  const { rows: [material] } = await db.execute({
-    sql: "SELECT * FROM materials WHERE id = ?",
-    args: [id]
-  });
-
-  if (!material) {
-    return res.status(404).json({
-      error: "Material not found."
-    });
-  }
-
-  res.json(material);
-
-});
-
-// ----------------------------------
-// POST MATERIAL + PHOTO
-// ----------------------------------
-
-app.post(
-  "/api/materials",
-  upload.single("image"),
-  async function(req, res) {
-
-    try {
-
-      const {
-        name,
-        category,
-        quantity,
-        location,
-        description
-      } = req.body || {};
-
-      // Validate material details
-
-      if (
-        typeof name !== "string" ||
-        !name.trim() ||
-
-        typeof category !== "string" ||
-        !categories.includes(category) ||
-
-        typeof location !== "string" ||
-        !location.trim() ||
-
-        typeof description !== "string" ||
-        !description.trim()
-      ) {
-
-        return res.status(400).json({
-          error: "Please enter valid material details."
-        });
-
-      }
-
-      // Photo is compulsory
-
-      if (!req.file) {
-
-        return res.status(400).json({
-          error: "Please take or upload a material photo."
-        });
-
-      }
-
-      const imageId = crypto.randomUUID();
-
-      const material = {
-
-        name: name.trim().slice(0, 60),
-
-        category: category,
-
-        quantity:
-          typeof quantity === "string"
-            ? quantity.trim().slice(0, 60)
-            : "",
-
-        location: location.trim().slice(0, 70),
-
-        description: description.trim().slice(0, 240),
-
-        image_path: "/api/images/" + imageId
-
-      };
-
-      // Save the photo and details together: both are stored, or neither
-
-      const db = await getDb();
-
-      const [, { rows: [savedMaterial] }] = await db.batch([
-        {
-          sql: `
-            INSERT INTO material_images (id, mime_type, data)
-            VALUES (?, ?, ?)
-          `,
-          args: [imageId, req.file.mimetype, req.file.buffer]
-        },
-        {
-          sql: `
-            INSERT INTO materials
-            (name, category, quantity, location, description, image_path)
-            VALUES
-            (@name, @category, @quantity, @location, @description, @image_path)
-            RETURNING *
-          `,
-          args: material
-        }
-      ], "write");
-
-      res.status(201).json({
-
-        message: "Material uploaded successfully!",
-
-        material: savedMaterial
-
-      });
-
-    } catch (error) {
-
-      console.error("Upload error:", error);
-
-      res.status(500).json({
-        error: "Unable to save material."
-      });
-
-    }
-
-  }
+// Database
+const db = new Database(
+    path.join(DATA, "rebuild.db")
 );
 
-// ----------------------------------
-// ERROR HANDLING
-// ----------------------------------
+db.pragma("journal_mode = WAL");
 
-app.use(function(error, req, res, next) {
+db.exec(`
+CREATE TABLE IF NOT EXISTS materials (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_uid TEXT NOT NULL,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    quantity TEXT DEFAULT '',
+    price REAL NOT NULL,
+    contact_phone TEXT NOT NULL,
+    address TEXT NOT NULL,
+    description TEXT NOT NULL,
+    image_path TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'available',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+)
+`);
 
-  console.error(error);
+// Middleware
+const origins = (
+    process.env.FRONTEND_ORIGINS ||
+    "http://localhost:5500,http://127.0.0.1:5500,http://localhost:5173,https://rebuild.vercel.app"
+).split(",").map(x => x.trim());
 
-  if (
-    error instanceof multer.MulterError &&
-    error.code === "LIMIT_FILE_SIZE"
-  ) {
+app.use(helmet({
+    crossOriginResourcePolicy: {
+        policy: "cross-origin"
+    }
+}));
 
-    return res.status(400).json({
-      error: "Image size must be below 4 MB."
-    });
+app.use(cors({
+    origin(origin, callback) {
+        if (!origin || origins.includes(origin)) {
+            return callback(null, true);
+        }
+        callback(new Error("Origin not allowed by CORS"));
+    }
+}));
 
-  }
+app.use(express.json({ limit: "30kb" }));
 
-  if (error.message &&
-      error.message.startsWith("Only JPG")) {
+app.use("/api", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 150
+}));
 
-    return res.status(400).json({
-      error: error.message
-    });
+app.use("/uploads", express.static(UPLOADS));
 
-  }
+// Categories
+const categories = [
+    "Wood",
+    "Electronics",
+    "Fabric",
+    "Plastic",
+    "Paper",
+    "Other"
+];
 
-  if (error instanceof multer.MulterError) {
+// Image upload configuration
+const extensions = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp"
+};
 
-    return res.status(400).json({
-      error: error.message
-    });
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: (_req, _file, cb) => {
+            cb(null, UPLOADS);
+        },
+        filename: (_req, file, cb) => {
+            cb(
+                null,
+                Date.now() +
+                "-" +
+                crypto.randomUUID() +
+                (extensions[file.mimetype] || ".img")
+            );
+        }
+    }),
 
-  }
+    limits: {
+        fileSize: 5 * 1024 * 1024,
+        files: 1
+    },
 
-  // Don't show internal error details to visitors
-  res.status(error.status || 500).json({
-    error: error.expose
-      ? error.message
-      : "Something went wrong on the server."
-  });
-
+    fileFilter: (_req, file, cb) => {
+        if (extensions[file.mimetype]) {
+            cb(null, true);
+        } else {
+            cb(new Error("Only JPG, PNG and WEBP photos are allowed."));
+        }
+    }
 });
 
-// ----------------------------------
-// START SERVER
-// ----------------------------------
+// Authentication middleware
+async function auth(req, res, next) {
+    try {
+        const header = req.headers.authorization || "";
 
-// Only when run directly (npm start). Vercel uses the export below.
-if (require.main === module) {
+        if (!header.startsWith("Bearer ")) {
+            return res.status(401).json({
+                error: "Please log in first."
+            });
+        }
 
-  app.listen(PORT, function() {
+        req.user = await admin.auth().verifyIdToken(
+            header.slice(7)
+        );
 
-    console.log(
-      "ReBuild backend running at http://localhost:" + PORT
-    );
+        next();
 
-  });
-
+    } catch (error) {
+        res.status(401).json({
+            error: "Login expired or invalid."
+        });
+    }
 }
 
-module.exports = app;
+// Helpers
+const str = (value, length) =>
+    typeof value === "string"
+        ? value.trim().slice(0, length)
+        : "";
+
+function removePhoto(photoPath) {
+    if (photoPath && photoPath.startsWith("/uploads/")) {
+        fs.unlink(
+            path.join(UPLOADS, path.basename(photoPath)),
+            () => {}
+        );
+    }
+}
+
+// Health check
+app.get("/api/health", (_req, res) => {
+    res.json({
+        status: "Server running",
+        project: "ReBuild"
+    });
+});
+
+// Get all materials
+app.get("/api/materials", (req, res) => {
+    try {
+        const search = str(req.query.q, 100).toLowerCase();
+        const category = str(req.query.category || "All", 30);
+
+        let materials = db.prepare(
+            "SELECT * FROM materials ORDER BY id DESC"
+        ).all();
+
+        materials = materials.filter(item => {
+            const matchesSearch = [
+                item.name,
+                item.description,
+                item.address,
+                item.category
+            ].some(value =>
+                String(value).toLowerCase().includes(search)
+            );
+
+            const matchesCategory =
+                category === "All" ||
+                !category ||
+                item.category === category;
+
+            return matchesSearch && matchesCategory;
+        });
+
+        res.json(materials);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: "Unable to fetch materials"
+        });
+    }
+});
+
+// Get logged-in user's materials
+app.get("/api/my-materials", auth, (req, res) => {
+    try {
+        const materials = db.prepare(`
+            SELECT * FROM materials
+            WHERE owner_uid = ?
+            ORDER BY id DESC
+        `).all(req.user.uid);
+
+        res.json(materials);
+
+    } catch (error) {
+        res.status(500).json({
+            error: "Unable to fetch your listings"
+        });
+    }
+});
+
+// Get one material
+app.get("/api/materials/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({
+            error: "Invalid ID"
+        });
+    }
+
+    const material = db.prepare(
+        "SELECT * FROM materials WHERE id = ?"
+    ).get(id);
+
+    if (!material) {
+        return res.status(404).json({
+            error: "Listing not found"
+        });
+    }
+
+    res.json(material);
+});
+
+// Add material with photo
+app.post(
+    "/api/materials",
+    auth,
+    upload.single("image"),
+    (req, res) => {
+        const file = req.file;
+
+        try {
+            const body = req.body || {};
+
+            const name = str(body.name, 60);
+            const category = str(body.category, 30);
+            const quantity = str(body.quantity, 60);
+            const price = Number(body.price);
+            const phone = str(body.contact_phone, 25);
+            const address = str(body.address, 180);
+            const description = str(body.description, 500);
+
+            if (
+                !name ||
+                !categories.includes(category) ||
+                body.price === undefined ||
+                !Number.isFinite(price) ||
+                price < 0 ||
+                !phone ||
+                !address ||
+                !description
+            ) {
+                if (file) removePhoto("/uploads/" + file.filename);
+
+                return res.status(400).json({
+                    error: "Enter valid material details."
+                });
+            }
+
+            if (!/^[+0-9() -]{7,25}$/.test(phone)) {
+                if (file) removePhoto("/uploads/" + file.filename);
+
+                return res.status(400).json({
+                    error: "Enter a valid contact number."
+                });
+            }
+
+            if (!file) {
+                return res.status(400).json({
+                    error: "Please upload a material photo."
+                });
+            }
+
+            const imagePath = "/uploads/" + file.filename;
+
+            const result = db.prepare(`
+                INSERT INTO materials (
+                    owner_uid,
+                    name,
+                    category,
+                    quantity,
+                    price,
+                    contact_phone,
+                    address,
+                    description,
+                    image_path,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'available')
+            `).run(
+                req.user.uid,
+                name,
+                category,
+                quantity,
+                price,
+                phone,
+                address,
+                description,
+                imagePath
+            );
+
+            const saved = db.prepare(
+                "SELECT * FROM materials WHERE id = ?"
+            ).get(result.lastInsertRowid);
+
+            res.status(201).json({
+                message: "Material shared successfully!",
+                material: saved
+            });
+
+        } catch (error) {
+            if (file) {
+                removePhoto("/uploads/" + file.filename);
+            }
+
+            console.error(error);
+
+            res.status(500).json({
+                error: "Unable to save material"
+            });
+        }
+    }
+);
+
+// Mark as SOLD or AVAILABLE
+app.patch("/api/materials/:id/status", auth, (req, res) => {
+    const id = Number(req.params.id);
+    const status = req.body?.status;
+
+    if (
+        !Number.isInteger(id) ||
+        !["available", "sold"].includes(status)
+    ) {
+        return res.status(400).json({
+            error: "Invalid ID or status"
+        });
+    }
+
+    const result = db.prepare(`
+        UPDATE materials
+        SET status = ?
+        WHERE id = ? AND owner_uid = ?
+    `).run(status, id, req.user.uid);
+
+    if (!result.changes) {
+        return res.status(404).json({
+            error: "Listing not found or not yours"
+        });
+    }
+
+    res.json({
+        message: "Status updated successfully"
+    });
+});
+
+// Delete material
+app.delete("/api/materials/:id", auth, (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({
+            error: "Invalid ID"
+        });
+    }
+
+    const material = db.prepare(`
+        SELECT * FROM materials
+        WHERE id = ? AND owner_uid = ?
+    `).get(id, req.user.uid);
+
+    if (!material) {
+        return res.status(404).json({
+            error: "Listing not found or not yours"
+        });
+    }
+
+    db.prepare(`
+        DELETE FROM materials
+        WHERE id = ? AND owner_uid = ?
+    `).run(id, req.user.uid);
+
+    removePhoto(material.image_path);
+
+    res.json({
+        message: "Listing and photo deleted successfully"
+    });
+});
+
+// Error handler
+app.use((error, req, res, next) => {
+    console.error(error);
+
+    if (
+        error instanceof multer.MulterError &&
+        error.code === "LIMIT_FILE_SIZE"
+    ) {
+        return res.status(400).json({
+            error: "Photo must be 5 MB or smaller"
+        });
+    }
+
+    res.status(400).json({
+        error: error.message || "Request failed"
+    });
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(
+        `ReBuild backend running on port ${PORT}`
+    );
+});
