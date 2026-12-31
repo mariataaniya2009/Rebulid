@@ -1,508 +1,792 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReBuild - Give Waste a Second Life</title>
 
-    <title>ReBuild - Share Materials</title>
+<style>
+:root {
+  --green: #18794e;
+  --dark: #105b3a;
+  --light: #eaf5ee;
+  --white: #ffffff;
+  --text: #18251e;
+  --muted: #68766d;
+  --border: #dce7df;
+}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+* {
+  box-sizing: border-box;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f7f2;
-            margin: 0;
-            padding: 25px;
-            color: #243b2c;
-        }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fbfdfb;
+  color: var(--text);
+}
 
-        .container {
-            max-width: 750px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px #00000012;
-        }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 7%;
+  background: var(--green);
+  color: white;
+}
 
-        h1 {
-            color: #217447;
-            text-align: center;
-        }
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+}
 
-        .subtitle {
-            text-align: center;
-            color: #65766b;
-            margin-bottom: 25px;
-        }
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 22px;
+}
 
-        label {
-            display: block;
-            margin-top: 15px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
+.hero {
+  padding: 75px 8%;
+  background: linear-gradient(120deg, #eaf5ee, #ffffff);
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccd8ce;
-            border-radius: 8px;
-            font-size: 15px;
-        }
+.hero h1 {
+  font-size: 48px;
+  color: var(--green);
+}
 
-        textarea {
-            resize: vertical;
-            min-height: 90px;
-        }
+.hero p {
+  font-size: 18px;
+  max-width: 650px;
+  color: var(--muted);
+}
 
-        .photo-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 10px;
-        }
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 13px 20px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+}
 
-        .photo-option {
-            background: #eaf5ed;
-            border: 1px solid #b8d8c1;
-            border-radius: 10px;
-            padding: 15px;
-        }
+.primary {
+  background: var(--green);
+  color: white;
+}
 
-        .photo-option input {
-            border: none;
-            padding: 8px 0;
-        }
+.secondary {
+  background: white;
+  color: var(--green);
+  border: 1px solid var(--border);
+}
 
-        #imagePreview {
-            display: none;
-            width: 100%;
-            max-height: 300px;
-            object-fit: contain;
-            margin-top: 18px;
-            border-radius: 10px;
-            background: #edf1ed;
-        }
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 45px 20px;
+}
 
-        button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 20px;
-            border: none;
-            background: #217447;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 9px;
-            cursor: pointer;
-        }
+h2 {
+  color: var(--green);
+}
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
+.panel {
+  background: white;
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 8px 25px #00000008;
+}
 
-        .material-card {
-            border: 1px solid #dce7de;
-            padding: 15px;
-            margin-top: 18px;
-            border-radius: 12px;
-        }
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
 
-        .material-card img {
-            width: 100%;
-            height: 190px;
-            object-fit: cover;
-            border-radius: 8px;
-        }
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
 
-        .material-card h3 {
-            color: #217447;
-        }
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 15px;
+}
 
-        .message {
-            text-align: center;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+textarea {
+  min-height: 95px;
+}
 
-        @media(max-width: 550px) {
-            .photo-options {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+.full {
+  grid-column: 1 / -1;
+}
+
+.photo-area {
+  background: var(--light);
+  padding: 22px;
+  border-radius: 15px;
+  margin-top: 25px;
+}
+
+.photo-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.photo-option {
+  background: white;
+  border: 1px dashed var(--green);
+  padding: 22px;
+  text-align: left;
+  color: var(--text);
+}
+
+.photo-option span {
+  display: block;
+  margin-top: 5px;
+}
+
+.hidden {
+  display: none;
+}
+
+#preview {
+  display: none;
+  margin-top: 20px;
+  max-width: 400px;
+}
+
+#preview img {
+  width: 100%;
+  border-radius: 12px;
+  max-height: 280px;
+  object-fit: cover;
+}
+
+.message {
+  margin-top: 15px;
+  color: var(--green);
+}
+
+.error {
+  color: #b42318;
+}
+
+.materials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.card-content {
+  padding: 17px;
+}
+
+.card-content h3 {
+  color: var(--green);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+footer {
+  background: var(--green);
+  color: white;
+  text-align: center;
+  padding: 22px;
+  margin-top: 50px;
+}
+
+.camera-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000c;
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-modal.open {
+  display: flex;
+}
+
+.camera-box {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  width: min(600px, 100%);
+}
+
+#video {
+  width: 100%;
+  max-height: 60vh;
+  background: black;
+  border-radius: 10px;
+}
+
+@media(max-width:700px) {
+  .form-grid, .photo-buttons, .materials, .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 35px;
+  }
+
+  nav a {
+    margin-left: 8px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-<div class="container">
+<header>
+  <div class="logo">♻ ReBuild</div>
+  <nav>
+    <a href="#explore">Explore</a>
+    <a href="#share">Share Materials</a>
+  </nav>
+</header>
 
-    <h1>ReBuild ♻️</h1>
+<section class="hero">
+  <h1>Give Waste a Second Life!</h1>
+  <p>
+    One person's waste can become another person's resource.
+    ReBuild connects people who have unused materials with
+    people who can reuse, repair or transform them.
+  </p>
+  <a href="#explore">
+    <button class="primary">Explore Materials</button>
+  </a>
+</section>
 
-    <p class="subtitle">
-        Give unused materials a second life!
-    </p>
+<main>
 
-    <h2>Share Your Material</h2>
+<section id="share">
+  <h2>Share Your Material</h2>
+  <p>Give your unused materials a new purpose.</p>
 
-    <form id="materialForm">
+  <form class="panel" id="materialForm">
 
-        <label for="itemName">Material Name</label>
-        <input
-            type="text"
-            id="itemName"
-            placeholder="Example: Wooden Planks"
-            required
-        >
+    <div class="form-grid">
 
-        <label for="category">Category</label>
-        <select id="category" required>
-            <option value="">Select Category</option>
-            <option value="Wood">Wood</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Fabric">Fabric</option>
-            <option value="Plastic">Plastic</option>
-            <option value="Paper">Paper</option>
-            <option value="Other">Other</option>
+      <div>
+        <label>Material Name</label>
+        <input name="name" required
+          placeholder="Enter material name">
+      </div>
+
+      <div>
+        <label>Category</label>
+        <select name="category" required>
+          <option value="">Select Category</option>
+          <option>Wood</option>
+          <option>Electronics</option>
+          <option>Fabric</option>
+          <option>Plastic</option>
+          <option>Paper</option>
+          <option>Other</option>
         </select>
+      </div>
 
-        <label for="quantity">Quantity</label>
-        <input
-            type="text"
-            id="quantity"
-            placeholder="Example: 10 pieces"
-        >
+      <div>
+        <label>Quantity</label>
+        <input name="quantity"
+          placeholder="Enter quantity">
+      </div>
 
-        <label for="location">Location</label>
-        <input
-            type="text"
-            id="location"
-            placeholder="Enter your location"
-            required
-        >
+      <div>
+        <label>Location</label>
+        <input name="location" required
+          placeholder="Enter your location">
+      </div>
 
-        <label for="description">Description</label>
-        <textarea
-            id="description"
-            placeholder="Describe the material and its condition"
-            required
-        ></textarea>
+      <div class="full">
+        <label>Description</label>
+        <textarea name="description" required
+          placeholder="Describe your material"></textarea>
+      </div>
 
-        <h3>Upload Your Material Photo 📷</h3>
-
-        <p>
-            Take a new photograph or select an existing
-            photograph from your device.
-        </p>
-
-        <div class="photo-options">
-
-            <div class="photo-option">
-                <label for="cameraPhoto">
-                    📸 Take a Photo
-                </label>
-
-                <input
-                    type="file"
-                    id="cameraPhoto"
-                    accept="image/*"
-                    capture="environment"
-                >
-            </div>
-
-            <div class="photo-option">
-                <label for="uploadPhoto">
-                    🖼️ Upload Your Photo
-                </label>
-
-                <input
-                    type="file"
-                    id="uploadPhoto"
-                    accept="image/jpeg,image/png,image/webp"
-                >
-            </div>
-
-        </div>
-
-        <img
-            id="imagePreview"
-            alt="Material photo preview"
-        >
-
-        <button type="submit" id="submitButton">
-            Upload Material
-        </button>
-
-        <p class="message" id="message"></p>
-
-    </form>
-
-    <hr>
-
-    <h2>Available Materials</h2>
-
-    <div id="materialsList">
-        Loading materials...
     </div>
 
+    <div class="photo-area">
+
+      <h3>📷 Upload Your Material Photo</h3>
+
+      <p>
+        Take a new photograph or select an existing
+        photograph from your device.
+      </p>
+
+      <div class="photo-buttons">
+
+        <button type="button"
+          class="photo-option"
+          id="takePhoto">
+          📸
+          <span><b>Take a Photo</b></span>
+          <span>Open your camera</span>
+        </button>
+
+        <button type="button"
+          class="photo-option"
+          id="uploadPhoto">
+          🖼️
+          <span><b>Upload Your Photo</b></span>
+          <span>Select from gallery</span>
+        </button>
+
+      </div>
+
+      <input type="file"
+        id="gallery"
+        class="hidden"
+        accept="image/jpeg,image/png,image/webp">
+
+      <div id="preview">
+        <img id="previewImage" alt="Material preview">
+        <p id="photoName"></p>
+        <button type="button"
+          class="secondary"
+          id="removePhoto">
+          Remove Photo
+        </button>
+      </div>
+
+    </div>
+
+    <div style="margin-top:20px">
+      <button class="primary"
+        id="submitButton"
+        type="submit">
+        ♻ Share Material
+      </button>
+      <p id="message" class="message"></p>
+    </div>
+
+  </form>
+</section>
+
+<section id="explore" style="margin-top:65px">
+
+  <h2>Available Materials</h2>
+  <p>Explore materials shared by other people.</p>
+
+  <div class="filters">
+    <input id="search"
+      placeholder="Search materials...">
+
+    <select id="categoryFilter">
+      <option>All</option>
+      <option>Wood</option>
+      <option>Electronics</option>
+      <option>Fabric</option>
+      <option>Plastic</option>
+      <option>Paper</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <div class="materials" id="materials">
+    <p>Loading materials...</p>
+  </div>
+
+</section>
+
+</main>
+
+<div class="camera-modal" id="cameraModal">
+  <div class="camera-box">
+    <h3>Take a Photo</h3>
+
+    <video id="video" autoplay playsinline></video>
+
+    <p>
+      <button type="button"
+        class="primary"
+        id="capture">
+        Capture Photo
+      </button>
+
+      <button type="button"
+        class="secondary"
+        id="closeCamera">
+        Close Camera
+      </button>
+    </p>
+
+    <p id="cameraMessage"></p>
+  </div>
 </div>
+
+<footer>
+  © 2026 ReBuild | Give Waste a Second Life!
+</footer>
 
 <script>
 
-// BACKEND ADDRESS
-// Change this to your deployed backend URL when deploying.
-const API_URL = "http://localhost:3000";
+// Change this to your deployed backend URL.
+// Local testing: http://localhost:3000
+const API_BASE = "http://localhost:3000";
 
-const form = document.getElementById("materialForm");
-
-const cameraPhoto = document.getElementById("cameraPhoto");
-const uploadPhoto = document.getElementById("uploadPhoto");
-
-const imagePreview = document.getElementById("imagePreview");
-const message = document.getElementById("message");
-const submitButton = document.getElementById("submitButton");
-
-let selectedImage = null;
+let selectedPhoto = null;
+let cameraStream = null;
 let previewURL = null;
 
+const form = document.getElementById("materialForm");
+const gallery = document.getElementById("gallery");
+const preview = document.getElementById("preview");
+const previewImage = document.getElementById("previewImage");
+const message = document.getElementById("message");
 
-// HANDLE CAMERA AND GALLERY
-cameraPhoto.addEventListener("change", function() {
-    if (this.files.length > 0) {
-        uploadPhoto.value = "";
-        handlePhoto(this.files[0]);
-    }
-});
+function setPhoto(file) {
 
-uploadPhoto.addEventListener("change", function() {
-    if (this.files.length > 0) {
-        cameraPhoto.value = "";
-        handlePhoto(this.files[0]);
-    }
-});
+  if (!file) return;
 
+  if (!["image/jpeg", "image/png", "image/webp"]
+    .includes(file.type)) {
+    message.textContent = "Choose a JPG, PNG or WEBP image.";
+    message.className = "message error";
+    return;
+  }
 
-// PREVIEW PHOTO
-function handlePhoto(file) {
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "Image must be below 5 MB.";
+    message.className = "message error";
+    return;
+  }
 
-    if (!file) return;
+  selectedPhoto = file;
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
+  if (previewURL) URL.revokeObjectURL(previewURL);
 
-    if (!allowedTypes.includes(file.type)) {
-        alert("Please select a JPG, PNG or WEBP image.");
-        cameraPhoto.value = "";
-        uploadPhoto.value = "";
-        return;
-    }
+  previewURL = URL.createObjectURL(file);
 
-    if (file.size > 5 * 1024 * 1024) {
-        alert("Image must be smaller than 5 MB.");
-        cameraPhoto.value = "";
-        uploadPhoto.value = "";
-        return;
-    }
+  previewImage.src = previewURL;
+  document.getElementById("photoName").textContent = file.name;
+  preview.style.display = "block";
 
-    selectedImage = file;
-
-    if (previewURL) {
-        URL.revokeObjectURL(previewURL);
-    }
-
-    previewURL = URL.createObjectURL(file);
-
-    imagePreview.src = previewURL;
-    imagePreview.style.display = "block";
+  message.textContent = "Photo selected successfully!";
+  message.className = "message";
 }
 
+// Gallery upload
 
-// SUBMIT MATERIAL AND IMAGE
-form.addEventListener("submit", async function(event) {
+document.getElementById("uploadPhoto")
+.addEventListener("click", () => {
+  gallery.click();
+});
 
-    event.preventDefault();
+gallery.addEventListener("change", () => {
+  setPhoto(gallery.files[0]);
+  gallery.value = "";
+});
 
-    if (!selectedImage) {
-        alert("Please take a photo or upload a photo first.");
-        return;
-    }
+// Camera access
 
-    const formData = new FormData();
+document.getElementById("takePhoto")
+.addEventListener("click", openCamera);
 
-    formData.append(
-        "name",
-        document.getElementById("itemName").value.trim()
+async function openCamera() {
+
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    message.textContent =
+      "Camera needs HTTPS or localhost. Please use gallery upload.";
+    message.className = "message error";
+    return;
+  }
+
+  try {
+
+    cameraStream =
+      await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+
+    document.getElementById("video").srcObject =
+      cameraStream;
+
+    document.getElementById("cameraModal")
+      .classList.add("open");
+
+  } catch (error) {
+
+    message.textContent =
+      "Camera permission denied or camera unavailable.";
+
+    message.className = "message error";
+  }
+}
+
+function closeCamera() {
+
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track =>
+      track.stop()
+    );
+  }
+
+  cameraStream = null;
+
+  document.getElementById("video").srcObject = null;
+
+  document.getElementById("cameraModal")
+    .classList.remove("open");
+}
+
+document.getElementById("closeCamera")
+.addEventListener("click", closeCamera);
+
+// Capture camera image
+
+document.getElementById("capture")
+.addEventListener("click", () => {
+
+  const video = document.getElementById("video");
+
+  if (!video.videoWidth) return;
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext("2d")
+    .drawImage(video, 0, 0);
+
+  canvas.toBlob(blob => {
+
+    if (!blob) return;
+
+    const file = new File(
+      [blob],
+      "material-photo.jpg",
+      { type: "image/jpeg" }
     );
 
-    formData.append(
-        "category",
-        document.getElementById("category").value
-    );
+    setPhoto(file);
+    closeCamera();
 
-    formData.append(
-        "quantity",
-        document.getElementById("quantity").value.trim()
-    );
-
-    formData.append(
-        "location",
-        document.getElementById("location").value.trim()
-    );
-
-    formData.append(
-        "description",
-        document.getElementById("description").value.trim()
-    );
-
-    formData.append("image", selectedImage);
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Uploading...";
-
-    message.textContent = "Please wait...";
-
-    try {
-
-        const response = await fetch(
-            `${API_URL}/api/materials`,
-            {
-                method: "POST",
-                body: formData
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.error || "Upload failed.");
-        }
-
-        message.style.color = "green";
-        message.textContent =
-            "Material and photo uploaded successfully!";
-
-        form.reset();
-
-        selectedImage = null;
-
-        if (previewURL) {
-            URL.revokeObjectURL(previewURL);
-            previewURL = null;
-        }
-
-        imagePreview.removeAttribute("src");
-        imagePreview.style.display = "none";
-
-        loadMaterials();
-
-    } catch (error) {
-
-        message.style.color = "red";
-        message.textContent = error.message;
-
-    } finally {
-
-        submitButton.disabled = false;
-        submitButton.textContent = "Upload Material";
-
-    }
+  }, "image/jpeg", 0.9);
 
 });
 
+// Remove selected photo
 
-// LOAD MATERIALS FROM BACKEND
+document.getElementById("removePhoto")
+.addEventListener("click", () => {
+
+  selectedPhoto = null;
+
+  if (previewURL) URL.revokeObjectURL(previewURL);
+
+  previewURL = null;
+  previewImage.removeAttribute("src");
+  preview.style.display = "none";
+
+  message.textContent = "Photo removed.";
+});
+
+// Submit material and photo together
+
+form.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (!selectedPhoto) {
+    message.textContent =
+      "Please take or upload a material photo.";
+
+    message.className = "message error";
+    return;
+  }
+
+  const button = document.getElementById("submitButton");
+
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  const data = new FormData(form);
+
+  data.append("image", selectedPhoto);
+
+  try {
+
+    const response = await fetch(
+      `${API_BASE}/api/materials`,
+      {
+        method: "POST",
+        body: data
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Upload failed");
+    }
+
+    message.textContent =
+      "Material and photo uploaded successfully!";
+
+    message.className = "message";
+
+    form.reset();
+
+    selectedPhoto = null;
+
+    if (previewURL) URL.revokeObjectURL(previewURL);
+
+    previewURL = null;
+    preview.style.display = "none";
+
+    loadMaterials();
+
+  } catch (error) {
+
+    message.textContent =
+      error.message === "Failed to fetch"
+        ? "Cannot connect to backend. Check API URL and server."
+        : error.message;
+
+    message.className = "message error";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "♻ Share Material";
+
+  }
+
+});
+
+// Display materials
+
 async function loadMaterials() {
 
-    const materialsList =
-        document.getElementById("materialsList");
+  const query = new URLSearchParams({
+    q: document.getElementById("search").value,
+    category: document.getElementById("categoryFilter").value
+  });
 
-    try {
+  const container = document.getElementById("materials");
 
-        const response = await fetch(
-            `${API_URL}/api/materials`
-        );
+  try {
 
-        if (!response.ok) {
-            throw new Error("Could not load materials.");
-        }
+    const response = await fetch(
+      `${API_BASE}/api/search?${query}`
+    );
 
-        const result = await response.json();
-
-        materialsList.replaceChildren();
-
-        const materials = result.materials || [];
-
-        if (materials.length === 0) {
-            materialsList.textContent =
-                "No materials uploaded yet.";
-            return;
-        }
-
-        materials.forEach(item => {
-
-            const card = document.createElement("div");
-            card.className = "material-card";
-
-            if (item.image_path) {
-
-                const photo = document.createElement("img");
-
-                photo.src = API_URL + item.image_path;
-                photo.alt = item.name;
-
-                card.appendChild(photo);
-            }
-
-            const title = document.createElement("h3");
-            title.textContent = item.name;
-
-            const category = document.createElement("p");
-            category.textContent =
-                "Category: " + item.category;
-
-            const quantity = document.createElement("p");
-            quantity.textContent =
-                "Quantity: " + (item.quantity || "Not specified");
-
-            const location = document.createElement("p");
-            location.textContent =
-                "Location: " + item.location;
-
-            const description = document.createElement("p");
-            description.textContent = item.description;
-
-            card.append(
-                title,
-                category,
-                quantity,
-                location,
-                description
-            );
-
-            materialsList.appendChild(card);
-
-        });
-
-    } catch (error) {
-
-        materialsList.textContent = error.message;
-
+    if (!response.ok) {
+      throw new Error("Server error");
     }
+
+    const materials = await response.json();
+
+    if (!materials.length) {
+      container.innerHTML =
+        "<p>No materials available yet.</p>";
+      return;
+    }
+
+    container.innerHTML = materials.map(item => {
+
+      const image = item.image_path
+        ? `${API_BASE}${item.image_path}`
+        : "";
+
+      return `
+        <div class="card">
+
+          ${image
+            ? `<img src="${image}" alt="Material photo">`
+            : ""}
+
+          <div class="card-content">
+
+            <small>${escapeHTML(item.category)}</small>
+
+            <h3>${escapeHTML(item.name)}</h3>
+
+            <p>${escapeHTML(item.description)}</p>
+
+            <p>Quantity: ${escapeHTML(item.quantity || "Not specified")}</p>
+
+            <p>Location: ${escapeHTML(item.location)}</p>
+
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+  } catch (error) {
+
+    container.innerHTML =
+      "<p>Unable to load materials. Check your backend connection.</p>";
+
+    console.error(error);
+
+  }
 
 }
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
 
-// LOAD MATERIALS WHEN WEBSITE OPENS
+document.getElementById("search")
+.addEventListener("input", loadMaterials);
+
+document.getElementById("categoryFilter")
+.addEventListener("change", loadMaterials);
+
 loadMaterials();
+
+window.addEventListener("beforeunload", () => {
+  closeCamera();
+  if (previewURL) URL.revokeObjectURL(previewURL);
+});
 
 </script>
 
