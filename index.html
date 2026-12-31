@@ -456,9 +456,10 @@ footer {
 
 <script>
 
-// Change this to your deployed backend URL.
-// Local testing: http://localhost:3000
-const API_BASE = "http://localhost:3000";
+// On your computer the backend runs on port 3000 (npm start).
+// Once deployed, it is on the same domain as this page. No need to change this.
+const isLocal = ["", "localhost", "127.0.0.1"].includes(location.hostname);
+const API_BASE = isLocal ? "http://localhost:3000" : "";
 
 let selectedPhoto = null;
 let cameraStream = null;
@@ -470,7 +471,41 @@ const preview = document.getElementById("preview");
 const previewImage = document.getElementById("previewImage");
 const message = document.getElementById("message");
 
-function setPhoto(file) {
+// Phone photos are often too big to upload, so shrink them first
+async function shrinkPhoto(file) {
+
+  try {
+
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(
+      1, 1600 / Math.max(bitmap.width, bitmap.height)
+    );
+
+    if (scale === 1 && file.size < 1024 * 1024) return file;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85)
+    );
+
+    return blob && blob.size < file.size
+      ? new File([blob], file.name, { type: "image/jpeg" })
+      : file;
+
+  } catch (error) {
+    return file;
+  }
+}
+
+async function setPhoto(file) {
 
   if (!file) return;
 
@@ -481,8 +516,10 @@ function setPhoto(file) {
     return;
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    message.textContent = "Image must be below 5 MB.";
+  file = await shrinkPhoto(file);
+
+  if (file.size > 4 * 1024 * 1024) {
+    message.textContent = "Image must be below 4 MB.";
     message.className = "message error";
     return;
   }
