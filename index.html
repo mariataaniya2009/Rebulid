@@ -196,9 +196,10 @@
   <footer>© <span id="year"></span> ReBuild · Give useful materials a new life.</footer>
 
   <script>
-    // Local development: keep this as http://localhost:3000.
-    // After deploying the backend, replace it with your backend's public URL.
-    const API_BASE = "http://localhost:3000";
+    // On your computer the backend runs on port 3000 (npm start).
+    // Once deployed, it is on the same domain as this page.
+    const isLocal = ["", "localhost", "127.0.0.1"].includes(location.hostname);
+    const API_BASE = isLocal ? "http://localhost:3000" : "";
 
     const list = document.getElementById("materialsList");
     const form = document.getElementById("materialForm");

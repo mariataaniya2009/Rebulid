@@ -1,19 +1,14 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
-const Database = require("better-sqlite3");
-const path = require("path");
+const { rateLimit } = require("express-rate-limit");
+const { createClient } = require("@libsql/client");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// Database connection
-const db = new Database(
-  path.join(__dirname, "rebuild.db")
-);
-
-db.pragma("journal_mode = WAL");
+// Vercel sits in front of the app as a proxy, so trust it for the visitor's IP
+if (process.env.VERCEL) app.set("trust proxy", 1);
 
 // Middleware
 app.use(helmet());
@@ -32,18 +27,51 @@ app.use("/api", rateLimit({
   limit: 120
 }));
 
-// Create database table
-db.exec(`
-  CREATE TABLE IF NOT EXISTS materials (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    category TEXT NOT NULL,
-    quantity TEXT DEFAULT '',
-    location TEXT NOT NULL,
-    description TEXT NOT NULL,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
-  )
-`);
+// Database connection: Turso when deployed, a local SQLite file otherwise.
+// Vercel's filesystem is read-only, so a local file can't be used there.
+let dbReady;
+
+async function connect() {
+  const url = process.env.TURSO_DATABASE_URL ||
+    (process.env.VERCEL ? "" : "file:rebuild.db");
+
+  if (!url) {
+    const error = new Error("Database is not configured.");
+    error.status = 503;
+    error.expose = true;
+    throw error;
+  }
+
+  const db = createClient({
+    url,
+    authToken: process.env.TURSO_AUTH_TOKEN
+  });
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS materials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      quantity TEXT DEFAULT '',
+      location TEXT NOT NULL,
+      description TEXT NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  return db;
+}
+
+// Connect once and reuse it; if connecting fails, the next request tries again
+function getDb() {
+  if (!dbReady) {
+    dbReady = connect().catch(error => {
+      dbReady = undefined;
+      throw error;
+    });
+  }
+  return dbReady;
+}
 
 const categories = [
   "Wood",
@@ -63,11 +91,11 @@ app.get("/api/health", (req, res) => {
 });
 
 // GET: Display all materials
-app.get("/api/materials", (req, res) => {
-  const materials = db.prepare(`
-    SELECT * FROM materials
-    ORDER BY id DESC
-  `).all();
+app.get("/api/materials", async (req, res) => {
+  const db = await getDb();
+  const { rows: materials } = await db.execute(
+    "SELECT * FROM materials ORDER BY id DESC"
+  );
 
   res.json({
     count: materials.length,
@@ -76,17 +104,18 @@ app.get("/api/materials", (req, res) => {
 });
 
 // GET: Search and filter materials
-app.get("/api/search", (req, res) => {
+app.get("/api/search", async (req, res) => {
   const search = String(req.query.q || "")
     .trim().toLowerCase();
 
   const category = String(req.query.category || "").trim();
 
-  let materials = db.prepare(
+  const db = await getDb();
+  const { rows } = await db.execute(
     "SELECT * FROM materials ORDER BY id DESC"
-  ).all();
+  );
 
-  materials = materials.filter(item => {
+  const materials = rows.filter(item => {
     const matchesSearch =
       item.name.toLowerCase().includes(search) ||
       item.description.toLowerCase().includes(search) ||
@@ -104,7 +133,7 @@ app.get("/api/search", (req, res) => {
 });
 
 // GET: Display one material
-app.get("/api/materials/:id", (req, res) => {
+app.get("/api/materials/:id", async (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id < 1) {
@@ -113,9 +142,11 @@ app.get("/api/materials/:id", (req, res) => {
     });
   }
 
-  const material = db.prepare(
-    "SELECT * FROM materials WHERE id = ?"
-  ).get(id);
+  const db = await getDb();
+  const { rows: [material] } = await db.execute({
+    sql: "SELECT * FROM materials WHERE id = ?",
+    args: [id]
+  });
 
   if (!material) {
     return res.status(404).json({
@@ -127,7 +158,7 @@ app.get("/api/materials/:id", (req, res) => {
 });
 
 // POST: Add a new material
-app.post("/api/materials", (req, res) => {
+app.post("/api/materials", async (req, res) => {
   const {
     name,
     category,
@@ -160,16 +191,17 @@ app.post("/api/materials", (req, res) => {
     description: description.trim().slice(0, 240)
   };
 
-  const result = db.prepare(`
-    INSERT INTO materials
-    (name, category, quantity, location, description)
-    VALUES
-    (@name, @category, @quantity, @location, @description)
-  `).run(material);
-
-  const saved = db.prepare(
-    "SELECT * FROM materials WHERE id = ?"
-  ).get(Number(result.lastInsertRowid));
+  const db = await getDb();
+  const { rows: [saved] } = await db.execute({
+    sql: `
+      INSERT INTO materials
+      (name, category, quantity, location, description)
+      VALUES
+      (@name, @category, @quantity, @location, @description)
+      RETURNING *
+    `,
+    args: material
+  });
 
   res.status(201).json({
     message: "Material added successfully!",
@@ -177,9 +209,23 @@ app.post("/api/materials", (req, res) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(
-    `ReBuild backend running at http://localhost:${PORT}`
-  );
+// Always answer errors as JSON, without leaking internal details
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status || 500;
+  if (status >= 500) console.error(error);
+  res.status(status).json({
+    error: error.expose ? error.message : "Something went wrong on the server."
+  });
 });
+
+// Start a server only when run directly (npm start). Vercel uses the export.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(
+      `ReBuild backend running at http://localhost:${PORT}`
+    );
+  });
+}
+
+module.exports = app;
