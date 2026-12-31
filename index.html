@@ -3,268 +3,361 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ReBuild - Give Waste a Second Life</title>
+<title>ReBuild</title>
 
 <style>
 :root {
-  --green: #18794e;
-  --dark: #105b3a;
-  --light: #eaf5ee;
-  --white: #ffffff;
-  --text: #18251e;
-  --muted: #68766d;
-  --border: #dce7df;
+    --g: #18794e;
+    --p: #eaf5ee;
+    --line: #dce7df;
+    --ink: #18251e;
 }
 
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #fbfdfb;
-  color: var(--text);
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 7%;
-  background: var(--green);
-  color: white;
-}
-
-.logo {
-  font-size: 27px;
-  font-weight: bold;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  margin-left: 22px;
-}
-
-.hero {
-  padding: 75px 8%;
-  background: linear-gradient(120deg, #eaf5ee, #ffffff);
-}
-
-.hero h1 {
-  font-size: 48px;
-  color: var(--green);
-}
-
-.hero p {
-  font-size: 18px;
-  max-width: 650px;
-  color: var(--muted);
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--ink);
+    background: #fbfdfb;
 }
 
 button {
-  border: none;
-  border-radius: 9px;
-  padding: 13px 20px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: bold;
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 17px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 .primary {
-  background: var(--green);
-  color: white;
+    background: var(--g);
+    color: white;
 }
 
-.secondary {
-  background: white;
-  color: var(--green);
-  border: 1px solid var(--border);
+.soft {
+    background: white;
+    color: var(--g);
+    border: 1px solid var(--line);
 }
 
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 45px 20px;
-}
-
-h2 {
-  color: var(--green);
-}
-
-.panel {
-  background: white;
-  padding: 25px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 8px 25px #00000008;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 17px;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 7px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  font-size: 15px;
-}
-
-textarea {
-  min-height: 95px;
-}
-
-.full {
-  grid-column: 1 / -1;
-}
-
-.photo-area {
-  background: var(--light);
-  padding: 22px;
-  border-radius: 15px;
-  margin-top: 25px;
-}
-
-.photo-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-}
-
-.photo-option {
-  background: white;
-  border: 1px dashed var(--green);
-  padding: 22px;
-  text-align: left;
-  color: var(--text);
-}
-
-.photo-option span {
-  display: block;
-  margin-top: 5px;
+.danger {
+    background: #fff0ef;
+    color: #b42318;
 }
 
 .hidden {
-  display: none;
+    display: none !important;
 }
 
-#preview {
-  display: none;
-  margin-top: 20px;
-  max-width: 400px;
+header {
+    background: var(--g);
+    color: white;
+    padding: 16px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-#preview img {
-  width: 100%;
-  border-radius: 12px;
-  max-height: 280px;
-  object-fit: cover;
+.logo {
+    font-size: 26px;
+    font-weight: bold;
 }
 
-.message {
-  margin-top: 15px;
-  color: var(--green);
+nav {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
-.error {
-  color: #b42318;
+nav a {
+    color: white;
+    text-decoration: none;
 }
 
-.materials {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-top: 25px;
+.hero {
+    padding: 65px 8%;
+    background: linear-gradient(120deg, var(--p), white);
 }
 
-.card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
+.hero h1 {
+    font-size: clamp(34px, 5vw, 52px);
+    color: var(--g);
+    margin: 0;
 }
 
-.card img {
-  width: 100%;
-  height: 190px;
-  object-fit: cover;
+.hero p {
+    max-width: 680px;
+    line-height: 1.6;
+    color: #65736b;
 }
 
-.card-content {
-  padding: 17px;
+.wrap {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 18px;
 }
 
-.card-content h3 {
-  color: var(--green);
+h2 {
+    color: var(--g);
+}
+
+.panel, .auth {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 8px 25px #00000008;
+}
+
+.auth {
+    width: min(450px, 100%);
+}
+
+.auth-screen {
+    min-height: 75vh;
+    display: grid;
+    place-items: center;
+    padding: 25px;
+    background: var(--p);
+}
+
+.tabs, .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.field label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea,
+.filters input,
+.filters select,
+.auth input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 14px;
+}
+
+.field textarea {
+    min-height: 90px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.photo {
+    background: var(--p);
+    padding: 18px;
+    border-radius: 13px;
+    margin-top: 18px;
+}
+
+.preview {
+    max-width: 350px;
+    margin-top: 12px;
+}
+
+.preview img {
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 10px;
 }
 
 .filters {
-  display: grid;
-  grid-template-columns: 1fr 200px;
-  gap: 12px;
-  margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 210px;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: white;
+    cursor: pointer;
+}
+
+.card img {
+    width: 100%;
+    height: 205px;
+    object-fit: cover;
+}
+
+.cardbody {
+    padding: 15px;
+}
+
+.card h3 {
+    color: var(--g);
+    margin: 8px 0;
+}
+
+.price {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.ribbon {
+    position: absolute;
+    top: 20px;
+    left: -8px;
+    background: #b42318;
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    padding: 8px 24px;
+    transform: rotate(-8deg);
+}
+
+.tag {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    background: var(--p);
+    color: var(--g);
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.sold {
+    background: #ffebea;
+    color: #b42318;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modalbox {
+    position: relative;
+    background: white;
+    border-radius: 16px;
+    max-width: 1000px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.detail {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+}
+
+.detailpic {
+    background: #f1f5f2;
+    min-height: 400px;
+    display: grid;
+    place-items: center;
+}
+
+.detailpic img {
+    width: 100%;
+    height: 100%;
+    max-height: 600px;
+    object-fit: contain;
+}
+
+.detailtext {
+    padding: 28px;
+}
+
+.close {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    border-radius: 50%;
+    background: white;
+    font-size: 22px;
+    padding: 7px 13px;
+    z-index: 2;
 }
 
 footer {
-  background: var(--green);
-  color: white;
-  text-align: center;
-  padding: 22px;
-  margin-top: 50px;
+    text-align: center;
+    background: var(--g);
+    color: white;
+    padding: 22px;
+    margin-top: 45px;
 }
 
-.camera-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #000c;
-  padding: 20px;
-  align-items: center;
-  justify-content: center;
+#toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #17251d;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 9px;
+    display: none;
+    z-index: 30;
 }
 
-.camera-modal.open {
-  display: flex;
+@media(max-width:760px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .detail {
+        grid-template-columns: 1fr;
+    }
+
+    .detailpic {
+        height: 280px;
+        min-height: 0;
+    }
 }
 
-.camera-box {
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  width: min(600px, 100%);
-}
+@media(max-width:550px) {
+    .grid, .filters, .cards {
+        grid-template-columns: 1fr;
+    }
 
-#video {
-  width: 100%;
-  max-height: 60vh;
-  background: black;
-  border-radius: 10px;
-}
-
-@media(max-width:700px) {
-  .form-grid, .photo-buttons, .materials, .filters {
-    grid-template-columns: 1fr;
-  }
-
-  .hero h1 {
-    font-size: 35px;
-  }
-
-  nav a {
-    margin-left: 8px;
-  }
+    .hero {
+        padding: 45px 7%;
+    }
 }
 </style>
 </head>
@@ -272,560 +365,795 @@ footer {
 <body>
 
 <header>
-  <div class="logo">♻ ReBuild</div>
-  <nav>
-    <a href="#explore">Explore</a>
-    <a href="#share">Share Materials</a>
-  </nav>
+    <div class="logo">♻ ReBuild</div>
+
+    <nav id="nav" class="hidden">
+        <a href="#explore">Explore</a>
+        <a href="#share">Share Materials</a>
+        <a href="#mine">My Listings</a>
+        <span id="who"></span>
+        <button class="soft" id="logout">Log out</button>
+    </nav>
 </header>
 
-<section class="hero">
-  <h1>Give Waste a Second Life!</h1>
-  <p>
-    One person's waste can become another person's resource.
-    ReBuild connects people who have unused materials with
-    people who can reuse, repair or transform them.
-  </p>
-  <a href="#explore">
-    <button class="primary">Explore Materials</button>
-  </a>
+<!-- LOGIN AND SIGNUP -->
+
+<section id="authScreen" class="auth-screen">
+
+<div class="auth">
+
+<h1 style="color:var(--g)">
+Welcome to ReBuild ♻
+</h1>
+
+<p>Login or create an account to continue.</p>
+
+<div class="tabs">
+    <button id="loginTab" class="primary">Login</button>
+    <button id="signupTab" class="soft">Sign up</button>
+</div>
+
+<label>Email</label>
+<input id="email" type="email"
+placeholder="you@example.com">
+
+<label>Password</label>
+<input id="password" type="password"
+placeholder="At least 6 characters">
+
+<button id="emailGo" class="primary"
+style="width:100%">Login</button>
+
+<p style="text-align:center">— or —</p>
+
+<button id="google" class="soft"
+style="width:100%">
+Continue with Google
+</button>
+
+<hr>
+
+<label>Phone number with country code</label>
+<input id="phone" placeholder="+919876543210">
+
+<div id="recaptcha-container"></div>
+
+<button id="sendOtp" class="soft"
+style="width:100%">
+Send OTP
+</button>
+
+<div id="otpArea" class="hidden">
+    <input id="otp" placeholder="Enter OTP">
+
+    <button id="verifyOtp" class="primary"
+    style="width:100%">
+    Verify OTP
+    </button>
+</div>
+
+<p id="authMsg"></p>
+
+<small>
+Enable Email/Password, Google and Phone providers
+in Firebase Authentication.
+</small>
+
+</div>
 </section>
 
-<main>
+<!-- MAIN WEBSITE -->
+
+<div id="app" class="hidden">
+
+<section class="hero">
+
+<h1>Give Waste a Second Life!</h1>
+
+<p>
+One person's unused material can become another
+person's resource. ReBuild connects people who can
+reuse, repair or transform materials.
+</p>
+
+<a href="#explore">
+<button class="primary">
+Explore Materials
+</button>
+</a>
+
+</section>
+
+<main class="wrap">
+
+<!-- SHARE MATERIAL -->
 
 <section id="share">
-  <h2>Share Your Material</h2>
-  <p>Give your unused materials a new purpose.</p>
 
-  <form class="panel" id="materialForm">
+<h2>Share Your Material</h2>
 
-    <div class="form-grid">
+<p>
+Add item details, price, contact number, address and photo.
+</p>
 
-      <div>
-        <label>Material Name</label>
-        <input name="name" required
-          placeholder="Enter material name">
-      </div>
+<form id="form" class="panel">
 
-      <div>
-        <label>Category</label>
-        <select name="category" required>
-          <option value="">Select Category</option>
-          <option>Wood</option>
-          <option>Electronics</option>
-          <option>Fabric</option>
-          <option>Plastic</option>
-          <option>Paper</option>
-          <option>Other</option>
-        </select>
-      </div>
+<div class="grid">
 
-      <div>
-        <label>Quantity</label>
-        <input name="quantity"
-          placeholder="Enter quantity">
-      </div>
+<div class="field">
+<label>Material name *</label>
+<input name="name" required maxlength="60"
+placeholder="e.g. Wooden blocks">
+</div>
 
-      <div>
-        <label>Location</label>
-        <input name="location" required
-          placeholder="Enter your location">
-      </div>
+<div class="field">
+<label>Category *</label>
+<select name="category" required>
+<option value="">Select category</option>
+<option>Wood</option>
+<option>Electronics</option>
+<option>Fabric</option>
+<option>Plastic</option>
+<option>Paper</option>
+<option>Other</option>
+</select>
+</div>
 
-      <div class="full">
-        <label>Description</label>
-        <textarea name="description" required
-          placeholder="Describe your material"></textarea>
-      </div>
+<div class="field">
+<label>Quantity</label>
+<input name="quantity"
+placeholder="e.g. 4 pieces">
+</div>
 
-    </div>
+<div class="field">
+<label>Cost (₹) *</label>
+<input name="price" type="number"
+min="0" step=".01" required
+placeholder="0 for free">
+</div>
 
-    <div class="photo-area">
+<div class="field">
+<label>Contact phone *</label>
+<input name="contact_phone" required
+placeholder="+91 9876543210">
+</div>
 
-      <h3>📷 Upload Your Material Photo</h3>
+<div class="field">
+<label>Full address *</label>
+<input name="address" required maxlength="180"
+placeholder="Street, area, city, PIN code">
+</div>
 
-      <p>
-        Take a new photograph or select an existing
-        photograph from your device.
-      </p>
+<div class="field full">
+<label>Description *</label>
+<textarea name="description" required
+maxlength="500"
+placeholder="Describe condition and details">
+</textarea>
+</div>
 
-      <div class="photo-buttons">
+</div>
 
-        <button type="button"
-          class="photo-option"
-          id="takePhoto">
-          📸
-          <span><b>Take a Photo</b></span>
-          <span>Open your camera</span>
-        </button>
+<!-- PHOTO UPLOAD -->
 
-        <button type="button"
-          class="photo-option"
-          id="uploadPhoto">
-          🖼️
-          <span><b>Upload Your Photo</b></span>
-          <span>Select from gallery</span>
-        </button>
+<div class="photo">
 
-      </div>
+<h3>📷 Upload Your Material Photo *</h3>
 
-      <input type="file"
-        id="gallery"
-        class="hidden"
-        accept="image/jpeg,image/png,image/webp">
+<p>
+Take a new photo or choose one from your device.
+</p>
 
-      <div id="preview">
-        <img id="previewImage" alt="Material preview">
-        <p id="photoName"></p>
-        <button type="button"
-          class="secondary"
-          id="removePhoto">
-          Remove Photo
-        </button>
-      </div>
+<div class="actions">
 
-    </div>
+<button type="button" class="soft" id="camera">
+📸 Take a photo
+</button>
 
-    <div style="margin-top:20px">
-      <button class="primary"
-        id="submitButton"
-        type="submit">
-        ♻ Share Material
-      </button>
-      <p id="message" class="message"></p>
-    </div>
+<button type="button" class="soft" id="gallery">
+🖼 Upload from device
+</button>
 
-  </form>
+</div>
+
+<input id="cameraFile"
+class="hidden"
+type="file"
+accept="image/*"
+capture="environment">
+
+<input id="galleryFile"
+class="hidden"
+type="file"
+accept="image/jpeg,image/png,image/webp">
+
+<div id="preview" class="preview hidden">
+
+<img id="previewImg">
+
+<p id="fileName"></p>
+
+<button type="button" id="remove"
+class="danger">
+Remove photo
+</button>
+
+</div>
+</div>
+
+<p>
+<button id="share" class="primary">
+♻ Share Material
+</button>
+</p>
+
+<p id="formMsg"></p>
+
+</form>
 </section>
 
-<section id="explore" style="margin-top:65px">
+<!-- EXPLORE MATERIALS -->
 
-  <h2>Available Materials</h2>
-  <p>Explore materials shared by other people.</p>
+<section id="explore" style="margin-top:55px">
 
-  <div class="filters">
-    <input id="search"
-      placeholder="Search materials...">
+<h2>Available Materials</h2>
 
-    <select id="categoryFilter">
-      <option>All</option>
-      <option>Wood</option>
-      <option>Electronics</option>
-      <option>Fabric</option>
-      <option>Plastic</option>
-      <option>Paper</option>
-      <option>Other</option>
-    </select>
-  </div>
+<p>
+Click any image to view full details and contact the seller.
+</p>
 
-  <div class="materials" id="materials">
-    <p>Loading materials...</p>
-  </div>
+<div class="filters">
+
+<input id="search"
+placeholder="Search materials or address">
+
+<select id="category">
+<option>All</option>
+<option>Wood</option>
+<option>Electronics</option>
+<option>Fabric</option>
+<option>Plastic</option>
+<option>Paper</option>
+<option>Other</option>
+</select>
+
+</div>
+
+<div id="cards" class="cards">
+Loading...
+</div>
+
+</section>
+
+<!-- MY LISTINGS -->
+
+<section id="mine" style="margin-top:55px">
+
+<h2>My Listings</h2>
+
+<p>
+Manage your items: mark SOLD or delete a listing.
+</p>
+
+<div id="myCards" class="cards"></div>
 
 </section>
 
 </main>
-
-<div class="camera-modal" id="cameraModal">
-  <div class="camera-box">
-    <h3>Take a Photo</h3>
-
-    <video id="video" autoplay playsinline></video>
-
-    <p>
-      <button type="button"
-        class="primary"
-        id="capture">
-        Capture Photo
-      </button>
-
-      <button type="button"
-        class="secondary"
-        id="closeCamera">
-        Close Camera
-      </button>
-    </p>
-
-    <p id="cameraMessage"></p>
-  </div>
 </div>
 
+<!-- PRODUCT DETAILS POPUP -->
+
+<div id="modal" class="modal">
+
+<div class="modalbox">
+
+<button class="close" id="close">×</button>
+
+<div id="details"></div>
+
+</div>
+</div>
+
+<div id="toast"></div>
+
 <footer>
-  © 2026 ReBuild | Give Waste a Second Life!
+© 2026 ReBuild | Give Waste a Second Life!
 </footer>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script>
 
-// On your computer the backend runs on port 3000 (npm start).
-// Once deployed, it is on the same domain as this page. No need to change this.
-const isLocal = ["", "localhost", "127.0.0.1"].includes(location.hostname);
-const API_BASE = isLocal ? "http://localhost:3000" : "";
-
-let selectedPhoto = null;
-let cameraStream = null;
-let previewURL = null;
-
-const form = document.getElementById("materialForm");
-const gallery = document.getElementById("gallery");
-const preview = document.getElementById("preview");
-const previewImage = document.getElementById("previewImage");
-const message = document.getElementById("message");
-
-// Phone photos are often too big to upload, so shrink them first
-async function shrinkPhoto(file) {
-
-  try {
-
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(
-      1, 1600 / Math.max(bitmap.width, bitmap.height)
-    );
-
-    if (scale === 1 && file.size < 1024 * 1024) return file;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-
-    const context = canvas.getContext("2d");
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-
-    const blob = await new Promise(resolve =>
-      canvas.toBlob(resolve, "image/jpeg", 0.85)
-    );
-
-    return blob && blob.size < file.size
-      ? new File([blob], file.name, { type: "image/jpeg" })
-      : file;
-
-  } catch (error) {
-    return file;
-  }
-}
-
-async function setPhoto(file) {
-
-  if (!file) return;
-
-  if (!["image/jpeg", "image/png", "image/webp"]
-    .includes(file.type)) {
-    message.textContent = "Choose a JPG, PNG or WEBP image.";
-    message.className = "message error";
-    return;
-  }
-
-  file = await shrinkPhoto(file);
-
-  if (file.size > 4 * 1024 * 1024) {
-    message.textContent = "Image must be below 4 MB.";
-    message.className = "message error";
-    return;
-  }
-
-  selectedPhoto = file;
-
-  if (previewURL) URL.revokeObjectURL(previewURL);
-
-  previewURL = URL.createObjectURL(file);
-
-  previewImage.src = previewURL;
-  document.getElementById("photoName").textContent = file.name;
-  preview.style.display = "block";
-
-  message.textContent = "Photo selected successfully!";
-  message.className = "message";
-}
-
-// Gallery upload
-
-document.getElementById("uploadPhoto")
-.addEventListener("click", () => {
-  gallery.click();
-});
-
-gallery.addEventListener("change", () => {
-  setPhoto(gallery.files[0]);
-  gallery.value = "";
-});
-
-// Camera access
-
-document.getElementById("takePhoto")
-.addEventListener("click", openCamera);
-
-async function openCamera() {
-
-  if (!navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia) {
-    message.textContent =
-      "Camera needs HTTPS or localhost. Please use gallery upload.";
-    message.className = "message error";
-    return;
-  }
-
-  try {
-
-    cameraStream =
-      await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false
-      });
-
-    document.getElementById("video").srcObject =
-      cameraStream;
-
-    document.getElementById("cameraModal")
-      .classList.add("open");
-
-  } catch (error) {
-
-    message.textContent =
-      "Camera permission denied or camera unavailable.";
-
-    message.className = "message error";
-  }
-}
-
-function closeCamera() {
-
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track =>
-      track.stop()
-    );
-  }
-
-  cameraStream = null;
-
-  document.getElementById("video").srcObject = null;
-
-  document.getElementById("cameraModal")
-    .classList.remove("open");
-}
-
-document.getElementById("closeCamera")
-.addEventListener("click", closeCamera);
-
-// Capture camera image
-
-document.getElementById("capture")
-.addEventListener("click", () => {
-
-  const video = document.getElementById("video");
-
-  if (!video.videoWidth) return;
-
-  const canvas = document.createElement("canvas");
-
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  canvas.getContext("2d")
-    .drawImage(video, 0, 0);
-
-  canvas.toBlob(blob => {
-
-    if (!blob) return;
-
-    const file = new File(
-      [blob],
-      "material-photo.jpg",
-      { type: "image/jpeg" }
-    );
-
-    setPhoto(file);
-    closeCamera();
-
-  }, "image/jpeg", 0.9);
-
-});
-
-// Remove selected photo
-
-document.getElementById("removePhoto")
-.addEventListener("click", () => {
-
-  selectedPhoto = null;
-
-  if (previewURL) URL.revokeObjectURL(previewURL);
-
-  previewURL = null;
-  previewImage.removeAttribute("src");
-  preview.style.display = "none";
-
-  message.textContent = "Photo removed.";
-});
-
-// Submit material and photo together
-
-form.addEventListener("submit", async event => {
-
-  event.preventDefault();
-
-  if (!selectedPhoto) {
-    message.textContent =
-      "Please take or upload a material photo.";
-
-    message.className = "message error";
-    return;
-  }
-
-  const button = document.getElementById("submitButton");
-
-  button.disabled = true;
-  button.textContent = "Uploading...";
-
-  const data = new FormData(form);
-
-  data.append("image", selectedPhoto);
-
-  try {
-
-    const response = await fetch(
-      `${API_BASE}/api/materials`,
-      {
-        method: "POST",
-        body: data
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Upload failed");
-    }
-
-    message.textContent =
-      "Material and photo uploaded successfully!";
-
-    message.className = "message";
-
-    form.reset();
-
-    selectedPhoto = null;
-
-    if (previewURL) URL.revokeObjectURL(previewURL);
-
-    previewURL = null;
-    preview.style.display = "none";
-
-    loadMaterials();
-
-  } catch (error) {
-
-    message.textContent =
-      error.message === "Failed to fetch"
-        ? "Cannot connect to backend. Check API URL and server."
-        : error.message;
-
-    message.className = "message error";
-
-  } finally {
-
-    button.disabled = false;
-    button.textContent = "♻ Share Material";
-
-  }
-
-});
-
-// Display materials
-
-async function loadMaterials() {
-
-  const query = new URLSearchParams({
-    q: document.getElementById("search").value,
-    category: document.getElementById("categoryFilter").value
-  });
-
-  const container = document.getElementById("materials");
-
-  try {
-
-    const response = await fetch(
-      `${API_BASE}/api/search?${query}`
-    );
-
-    if (!response.ok) {
-      throw new Error("Server error");
-    }
-
-    const materials = await response.json();
-
-    if (!materials.length) {
-      container.innerHTML =
-        "<p>No materials available yet.</p>";
-      return;
-    }
-
-    container.innerHTML = materials.map(item => {
-
-      const image = item.image_path
-        ? `${API_BASE}${item.image_path}`
+// FIREBASE CONFIGURATION
+// Replace with your own Firebase Web App details.
+
+const firebaseConfig = {
+    apiKey: "PASTE_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    appId: "PASTE_APP_ID"
+};
+
+// BACKEND URL
+// Replace with your actual deployed backend URL.
+
+const API_BASE = "https://YOUR-BACKEND-URL";
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+
+let confirmOtp = null;
+let photo = null;
+let mode = "login";
+
+const $ = id => document.getElementById(id);
+
+const say = text => {
+    $("toast").textContent = text;
+    $("toast").style.display = "block";
+
+    setTimeout(() => {
+        $("toast").style.display = "none";
+    }, 3500);
+};
+
+// Escape HTML
+const esc = value =>
+    String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+
+// Image URL
+const imgUrl = path =>
+    path
+        ? (path.startsWith("http") ? path : API_BASE + path)
         : "";
 
-      return `
-        <div class="card">
+// Price
+const cash = amount =>
+    Number(amount) === 0
+        ? "Free"
+        : "₹" + Number(amount || 0).toLocaleString("en-IN");
 
-          ${image
-            ? `<img src="${image}" alt="Material photo">`
-            : ""}
+// API REQUEST
+async function api(url, options = {}) {
 
-          <div class="card-content">
+    const user = auth.currentUser;
 
-            <small>${escapeHTML(item.category)}</small>
+    const headers = {
+        ...(options.headers || {})
+    };
 
-            <h3>${escapeHTML(item.name)}</h3>
+    if (user) {
+        headers.Authorization =
+            "Bearer " + await user.getIdToken();
+    }
 
-            <p>${escapeHTML(item.description)}</p>
+    const response = await fetch(
+        API_BASE + url,
+        {
+            ...options,
+            headers
+        }
+    );
 
-            <p>Quantity: ${escapeHTML(item.quantity || "Not specified")}</p>
+    const data = await response.json()
+        .catch(() => ({
+            error: "Invalid server response"
+        }));
 
-            <p>Location: ${escapeHTML(item.location)}</p>
+    if (!response.ok) {
+        throw Error(data.error || "Request failed");
+    }
 
-          </div>
-
-        </div>
-      `;
-
-    }).join("");
-
-  } catch (error) {
-
-    container.innerHTML =
-      "<p>Unable to load materials. Check your backend connection.</p>";
-
-    console.error(error);
-
-  }
-
+    return data;
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
-}
+// LOGIN TAB
+$("loginTab").onclick = () => {
 
-document.getElementById("search")
-.addEventListener("input", loadMaterials);
+    mode = "login";
 
-document.getElementById("categoryFilter")
-.addEventListener("change", loadMaterials);
+    $("loginTab").className = "primary";
+    $("signupTab").className = "soft";
 
-loadMaterials();
+    $("emailGo").textContent = "Login";
+};
 
-window.addEventListener("beforeunload", () => {
-  closeCamera();
-  if (previewURL) URL.revokeObjectURL(previewURL);
+// SIGNUP TAB
+$("signupTab").onclick = () => {
+
+    mode = "signup";
+
+    $("signupTab").className = "primary";
+    $("loginTab").className = "soft";
+
+    $("emailGo").textContent = "Create account";
+};
+
+// EMAIL LOGIN / SIGNUP
+$("emailGo").onclick = async () => {
+
+    try {
+
+        const email = $("email").value.trim();
+        const password = $("password").value;
+
+        if (mode === "signup") {
+
+            await auth.createUserWithEmailAndPassword(
+                email,
+                password
+            );
+
+        } else {
+
+            await auth.signInWithEmailAndPassword(
+                email,
+                password
+            );
+        }
+
+    } catch (error) {
+
+        $("authMsg").textContent = error.message;
+    }
+};
+
+// GOOGLE LOGIN
+$("google").onclick = async () => {
+
+    try {
+
+        const provider =
+            new firebase.auth.GoogleAuthProvider();
+
+        await auth.signInWithPopup(provider);
+
+    } catch (error) {
+
+        $("authMsg").textContent = error.message;
+    }
+};
+
+// PHONE OTP
+$("sendOtp").onclick = async () => {
+
+    try {
+
+        if (!window.verifier) {
+
+            window.verifier =
+                new firebase.auth.RecaptchaVerifier(
+                    "recaptcha-container",
+                    {
+                        size: "normal"
+                    }
+                );
+        }
+
+        confirmOtp = await auth.signInWithPhoneNumber(
+            $("phone").value.trim(),
+            window.verifier
+        );
+
+        $("otpArea").classList.remove("hidden");
+
+        $("authMsg").textContent = "OTP sent.";
+
+    } catch (error) {
+
+        $("authMsg").textContent = error.message;
+    }
+};
+
+// VERIFY OTP
+$("verifyOtp").onclick = async () => {
+
+    try {
+
+        await confirmOtp.confirm(
+            $("otp").value.trim()
+        );
+
+    } catch (error) {
+
+        $("authMsg").textContent = error.message;
+    }
+};
+
+// LOGOUT
+$("logout").onclick = () => auth.signOut();
+
+// LOGIN STATE
+auth.onAuthStateChanged(async user => {
+
+    $("authScreen").classList.toggle("hidden", !!user);
+
+    $("app").classList.toggle("hidden", !user);
+
+    $("nav").classList.toggle("hidden", !user);
+
+    if (user) {
+
+        $("who").textContent =
+            user.displayName ||
+            user.email ||
+            user.phoneNumber ||
+            "Account";
+
+        await reload();
+    }
 });
 
-</script>
+// SELECT PHOTO
+function selectPhoto(file) {
 
-</body>
-</html>
+    if (!file) return;
+
+    if (
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+        file.size > 5 * 1024 * 1024
+    ) {
+
+        say("Choose JPG, PNG or WEBP below 5 MB.");
+
+        return;
+    }
+
+    photo = file;
+
+    $("previewImg").src = URL.createObjectURL(file);
+
+    $("fileName").textContent = file.name;
+
+    $("preview").classList.remove("hidden");
+}
+
+// CAMERA BUTTON
+$("camera").onclick = () => {
+    $("cameraFile").click();
+};
+
+// GALLERY BUTTON
+$("gallery").onclick = () => {
+    $("galleryFile").click();
+};
+
+// CAMERA FILE CHANGE
+$("cameraFile").onchange = event => {
+    selectPhoto(event.target.files[0]);
+};
+
+// GALLERY FILE CHANGE
+$("galleryFile").onchange = event => {
+    selectPhoto(event.target.files[0]);
+};
+
+// REMOVE PHOTO
+$("remove").onclick = () => {
+
+    photo = null;
+
+    $("cameraFile").value = "";
+    $("galleryFile").value = "";
+
+    $("preview").classList.add("hidden");
+};
+
+// SHARE MATERIAL
+$("form").onsubmit = async event => {
+
+    event.preventDefault();
+
+    if (!photo) {
+
+        $("formMsg").textContent =
+            "Please take or upload a photo.";
+
+        return;
+    }
+
+    const button = $("share");
+
+    button.disabled = true;
+    button.textContent = "Uploading...";
+
+    try {
+
+        const formData = new FormData(event.target);
+
+        formData.append("image", photo);
+
+        await api(
+            "/api/materials",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        event.target.reset();
+
+        photo = null;
+
+        $("preview").classList.add("hidden");
+
+        $("formMsg").textContent =
+            "Material shared successfully!";
+
+        await reload();
+
+    } catch (error) {
+
+        $("formMsg").textContent =
+            error.message + " — check backend URL/server.";
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "♻ Share Material";
+    }
+};
+
+// RELOAD MATERIALS
+async function reload() {
+
+    await loadPublic();
+
+    await loadMine();
+}
+
+// LOAD PUBLIC MATERIALS
+async function loadPublic() {
+
+    try {
+
+        const query = new URLSearchParams({
+            q: $("search").value,
+            category: $("category").value
+        });
+
+        const materials = await api(
+            "/api/materials?" + query
+        );
+
+        draw(materials, $("cards"));
+
+    } catch (error) {
+
+        $("cards").textContent =
+            "Unable to load: " + error.message;
+    }
+}
+
+// LOAD MY MATERIALS
+async function loadMine() {
+
+    try {
+
+        const materials = await api(
+            "/api/my-materials"
+        );
+
+        draw(materials, $("myCards"));
+
+    } catch (error) {
+
+        $("myCards").textContent = error.message;
+    }
+}
+
+// DISPLAY MATERIAL CARDS
+function draw(materials, target) {
+
+    if (!materials.length) {
+
+        target.innerHTML = "<p>No listings yet.</p>";
+
+        return;
+    }
+
+    target.innerHTML = materials.map(item => `
+
+        <article class="card" data-id="${item.id}">
+
+            ${
+                item.status === "sold"
+                ? '<div class="ribbon">SOLD</div>'
+                : ""
+            }
+
+            <img
+                src="${esc(imgUrl(item.image_path))}"
+                alt="${esc(item.name)}"
+            >
+
+            <div class="cardbody">
+
+                <small>${esc(item.category)}</small>
+
+                <h3>${esc(item.name)}</h3>
+
+                <div class="price">
+                    ${cash(item.price)}
+                </div>
+
+                <p>${esc(item.address)}</p>
+
+                <span class="tag ${
+                    item.status === "sold" ? "sold" : ""
+                }">
+
+                    ${
+                        item.status === "sold"
+                        ? "SOLD"
+                        : "AVAILABLE"
+                    }
+
+                </span>
+
+            </div>
+
+        </article>
+
+    `).join("");
+
+    target.querySelectorAll(".card").forEach(card => {
+
+        card.onclick = () => {
+            openItem(Number(card.dataset.id));
+        };
+
+    });
+}
+
+// OPEN MATERIAL DETAILS
+async function openItem(id) {
+
+    try {
+
+        const item = await api(
+            "/api/materials/" + id
+        );
+
+        const owner =
+            auth.currentUser.uid === item.owner_uid;
+
+        $("details").innerHTML = `
+
+            <div class="detail">
+
+                <div class="detailpic">
+
+                    <img
+                        src="${esc(imgUrl(item.image_path))}"
+                        alt="${esc(item.name)}"
+                    >
+
+                </div>
+
+                <div class="detailtext">
+
+                    <span class="tag ${
+                        item.status === "sold" ? "sold" : ""
+                    }">
+
+                        ${
+                            item.status === "sold"
+                            ? "SOLD"
+                            : "AVAILABLE"
+                        }
+
+                    </span>
