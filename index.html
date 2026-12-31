@@ -1,170 +1,148 @@
-const express = require("express");
-const session = require("express-session");
-const bcrypt = require("bcryptjs");
-const Database = require("better-sqlite3");
-const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReBuild Marketplace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f7f1;color:#20432e}
+header{background:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold;color:#27804a}
+button{border:0;background:#27804a;color:white;padding:11px 15px;border-radius:9px;cursor:pointer;margin:4px}
+input,textarea{padding:12px;border:1px solid #ccd8cc;border-radius:9px;width:100%;margin:6px 0;font:inherit}
+main{padding:30px 5%}.hero{padding:55px 7%;background:#dceede}
+.hero h1{font-size:42px}.panel{background:white;padding:20px;border-radius:15px;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:white;border-radius:13px;overflow:hidden}
+.card img{width:100%;height:180px;object-fit:cover}
+.info{padding:14px}.sold{color:#c22;font-weight:bold}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🌱 ReBuild</div>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('account')">Login / Register</button>
+<button onclick="show('add')">Upload material</button>
+<button onclick="show('mine')">My listings</button>
+<button onclick="logout()">Logout</button>
+</nav>
+</header>
 
-const app = express();
-const db = new Database("rebuild.db");
+<section class="hero" id="home">
+<h1>Give materials a second life.</h1>
+<p>Buy, sell and share reusable construction materials.</p>
+<input id="search" placeholder="Search materials or city..." oninput="load()">
+</section>
 
-fs.mkdirSync("uploads", { recursive: true });
+<main>
+<section id="account" class="panel hidden">
+<h2>Join ReBuild</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password (minimum 8 characters)">
+<button onclick="register()">Create account</button>
+<button onclick="login()">Login</button>
+<p id="authmsg"></p>
+</section>
 
-db.exec(`
-CREATE TABLE IF NOT EXISTS users (
- id INTEGER PRIMARY KEY AUTOINCREMENT,
- username TEXT UNIQUE,
- password TEXT
-);
-CREATE TABLE IF NOT EXISTS materials (
- id INTEGER PRIMARY KEY AUTOINCREMENT,
- owner INTEGER,
- name TEXT,
- category TEXT,
- quantity TEXT,
- price TEXT,
- phone TEXT,
- address TEXT,
- description TEXT,
- image TEXT,
- status TEXT DEFAULT 'Available'
-);
-`);
+<section id="add" class="panel hidden">
+<h2>Upload your material</h2>
+<input id="name" placeholder="Material name">
+<input id="category" placeholder="Category">
+<input id="quantity" placeholder="Quantity">
+<input id="price" placeholder="Price">
+<input id="phone" placeholder="Contact phone">
+<input id="address" placeholder="Address / City">
+<textarea id="description" placeholder="Description"></textarea>
+<label>Material photo</label>
+<input id="image" type="file" accept="image/*" capture="environment">
+<button onclick="save()">Publish material</button>
+<p id="savemsg"></p>
+</section>
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(session({
- secret: process.env.SESSION_SECRET || "change-this-secret-before-deploying",
- resave: false,
- saveUninitialized: false,
- cookie: { httpOnly: true, sameSite: "lax" }
-}));
+<section id="mine" class="panel hidden">
+<h2>My listings</h2>
+<div id="myitems" class="grid"></div>
+</section>
 
-app.use("/uploads", express.static("uploads"));
+<h2>Available materials</h2>
+<div id="items" class="grid"></div>
+</main>
 
-const upload = multer({
- storage: multer.diskStorage({
-  destination: "uploads/",
-  filename: (req, file, cb) =>
-   cb(null, Date.now() + "-" + Math.random().toString(36).slice(2) + path.extname(file.originalname))
- }),
- limits: { fileSize: 5 * 1024 * 1024 },
- fileFilter: (req, file, cb) =>
-  cb(null, ["image/jpeg", "image/png", "image/webp"].includes(file.mimetype))
-});
+<script>
+let editing=null;
+const $=id=>document.getElementById(id);
+function show(id){
+ ["account","add","mine"].forEach(x=>$(x).classList.add("hidden"));
+ if(id!=="home")$(id).classList.remove("hidden");
+ if(id==="mine")myListings();
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-const loginRequired = (req, res, next) => {
- if (!req.session.user) return res.status(401).json({ error: "Login required" });
- next();
-};
-
-app.post("/api/register", async (req, res) => {
- const { username, password } = req.body;
- if (!/^[a-zA-Z0-9_]{3,20}$/.test(username || "") || !password || password.length < 8)
-  return res.status(400).json({ error: "Use a 3–20 character username and password of at least 8 characters." });
-
- try {
-  const hash = await bcrypt.hash(password, 12);
-  const result = db.prepare("INSERT INTO users(username,password) VALUES(?,?)").run(username, hash);
-  req.session.regenerate(err => {
-   if (err) return res.status(500).json({ error: "Session error" });
-   req.session.user = result.lastInsertRowid;
-   req.session.username = username;
-   res.json({ message: "Account created!" });
-  });
- } catch {
-  res.status(409).json({ error: "Username already exists." });
- }
-});
-
-app.post("/api/login", async (req, res) => {
- const user = db.prepare("SELECT * FROM users WHERE username=?").get(req.body.username);
- if (!user || !(await bcrypt.compare(req.body.password || "", user.password)))
-  return res.status(401).json({ error: "Incorrect username or password." });
-
- req.session.regenerate(err => {
-  if (err) return res.status(500).json({ error: "Login failed" });
-  req.session.user = user.id;
-  req.session.username = user.username;
-  res.json({ message: "Welcome back!" });
- });
-});
-
-app.post("/api/logout", loginRequired, (req, res) => {
- req.session.destroy(() => res.json({ message: "Logged out" }));
-});
-
-app.get("/api/me", (req, res) =>
- res.json({ loggedIn: !!req.session.user, username: req.session.username || "" })
-);
-
-app.get("/api/materials", (req, res) => {
- const q = "%" + (req.query.q || "") + "%";
- res.json(db.prepare(`
- SELECT m.*, u.username AS seller FROM materials m
- JOIN users u ON u.id=m.owner
- WHERE m.name LIKE ? OR m.category LIKE ? OR m.address LIKE ?
- ORDER BY m.id DESC
- `).all(q, q, q));
-});
-
-app.get("/api/materials/:id", (req, res) => {
- const item = db.prepare("SELECT * FROM materials WHERE id=?").get(req.params.id);
- if (!item) return res.status(404).json({ error: "Not found" });
- res.json(item);
-});
-
-app.post("/api/materials", loginRequired, upload.single("image"), (req, res) => {
- const { name, category, quantity, price, phone, address, description } = req.body;
- if (!name) return res.status(400).json({ error: "Material name required" });
- const result = db.prepare(`
- INSERT INTO materials(owner,name,category,quantity,price,phone,address,description,image)
- VALUES(?,?,?,?,?,?,?,?,?)
- `).run(req.session.user,name,category,quantity,price,phone,address,description,
- req.file ? "/uploads/" + req.file.filename : "");
- res.json({ message: "Material uploaded", id: result.lastInsertRowid });
-});
-
-app.put("/api/materials/:id", loginRequired, upload.single("image"), (req, res) => {
- const item = db.prepare("SELECT * FROM materials WHERE id=? AND owner=?")
- .get(req.params.id, req.session.user);
- if (!item) return res.status(403).json({ error: "You cannot edit this listing" });
-
- const b = req.body;
- const image = req.file ? "/uploads/" + req.file.filename : item.image;
- db.prepare(`UPDATE materials SET name=?,category=?,quantity=?,price=?,phone=?,address=?,description=?,image=? WHERE id=? AND owner=?`)
- .run(b.name || item.name,b.category ?? item.category,b.quantity ?? item.quantity,
- b.price ?? item.price,b.phone ?? item.phone,b.address ?? item.address,
- b.description ?? item.description,image,item.id,req.session.user);
-
- if (req.file && item.image) {
-  const old = path.join("uploads", path.basename(item.image));
-  if (fs.existsSync(old)) fs.unlinkSync(old);
- }
- res.json({ message: "Updated" });
-});
-
-app.patch("/api/materials/:id", loginRequired, (req, res) => {
- if (!["Sold","Available"].includes(req.body.status))
-  return res.status(400).json({ error: "Invalid status" });
- const result = db.prepare("UPDATE materials SET status=? WHERE id=? AND owner=?")
- .run(req.body.status,req.params.id,req.session.user);
- if (!result.changes) return res.status(403).json({ error: "Not your listing" });
- res.json({ message: "Status updated" });
-});
-
-app.delete("/api/materials/:id", loginRequired, (req, res) => {
- const item = db.prepare("SELECT * FROM materials WHERE id=? AND owner=?")
- .get(req.params.id,req.session.user);
- if (!item) return res.status(403).json({ error: "Not your listing" });
- db.prepare("DELETE FROM materials WHERE id=? AND owner=?").run(item.id,req.session.user);
- if (item.image) {
-  const file = path.join("uploads",path.basename(item.image));
-  if (fs.existsSync(file)) fs.unlinkSync(file);
- }
- res.json({ message: "Deleted" });
-});
-
-app.use(express.static("public"));
-app.listen(3000, () => console.log("ReBuild running on port 3000"));
+async function register(){
+ const r=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("username").value,password:$("password").value})});
+ const d=await r.json();$("authmsg").textContent=d.message||d.error;
+}
+async function login(){
+ const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("username").value,password:$("password").value})});
+ const d=await r.json();$("authmsg").textContent=d.message||d.error;
+}
+async function logout(){
+ await fetch("/api/logout",{method:"POST"});
+ location.reload();
+}
+async function save(){
+ const fd=new FormData();
+ ["name","category","quantity","price","phone","address","description"].forEach(k=>fd.append(k,$(k).value));
+ if($("image").files[0])fd.append("image",$("image").files[0]);
+ const url=editing?"/api/materials/"+editing:"/api/materials";
+ const r=await fetch(url,{method:editing?"PUT":"POST",body:fd});
+ const d=await r.json();$("savemsg").textContent=d.message||d.error;
+ if(r.ok){editing=null;load();myListings();}
+}
+async function load(){
+ const r=await fetch("/api/materials?q="+encodeURIComponent($("search").value));
+ const data=await r.json();
+ $("items").innerHTML=data.map(x=>`
+ <div class="card">
+ ${x.image?`<img src="${esc(x.image)}">`:""}
+ <div class="info"><h3>${esc(x.name)}</h3>
+ <p>${esc(x.category)} · ${esc(x.quantity)}</p>
+ <p>${esc(x.price)}</p><p>${esc(x.address)}</p>
+ <p>Seller: ${esc(x.seller)}</p>
+ <p class="${x.status==="Sold"?"sold":""}">${esc(x.status)}</p>
+ ${x.phone?`<a href="tel:${esc(x.phone)}"><button>Contact seller</button></a>`:""}
+ </div></div>`).join("")||"No materials yet";
+}
+async function myListings(){
+ const me=await fetch("/api/me").then(r=>r.json());
+ if(!me.loggedIn){show("account");return;}
+ const data=await fetch("/api/materials").then(r=>r.json());
+ const mine=data.filter(x=>x.seller===me.username);
+ $("myitems").innerHTML=mine.map(x=>`
+ <div class="card">${x.image?`<img src="${esc(x.image)}">`:""}
+ <div class="info"><h3>${esc(x.name)}</h3><p>${esc(x.status)}</p>
+ <button onclick="edit(${x.id})">Edit</button>
+ <button onclick="status(${x.id},'${x.status==="Sold"?"Available":"Sold"}')">${x.status==="Sold"?"Available":"Mark sold"}</button>
+ <button onclick="removeItem(${x.id})">Delete</button></div></div>`).join("")||"No listings yet";
+}
+async function edit(id){
+ const x=await fetch("/api/materials/"+id).then(r=>r.json());
+ editing=id;
+ ["name","category","quantity","price","phone","address","description"].forEach(k=>$(k).value=x[k]||"");
+ show("add");
+}
+async function status(id,status){
+ const r=await fetch("/api/materials/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});
+ const d=await r.json();alert(d.message||d.error);load();myListings();
+}
+async function removeItem(id){
+ if(!confirm("Delete this listing?"))return;
+ const r=await fetch("/api/materials/"+id,{method:"DELETE"});
+ const d=await r.json();alert(d.message||d.error);load();myListings();
+}
+load();
+</script>
+</body>
+</html>
