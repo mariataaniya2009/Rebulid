@@ -1,1159 +1,170 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ReBuild</title>
-
-<style>
-:root {
-    --g: #18794e;
-    --p: #eaf5ee;
-    --line: #dce7df;
-    --ink: #18251e;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    color: var(--ink);
-    background: #fbfdfb;
-}
-
-button {
-    border: 0;
-    border-radius: 9px;
-    padding: 12px 17px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.primary {
-    background: var(--g);
-    color: white;
-}
-
-.soft {
-    background: white;
-    color: var(--g);
-    border: 1px solid var(--line);
-}
-
-.danger {
-    background: #fff0ef;
-    color: #b42318;
-}
-
-.hidden {
-    display: none !important;
-}
-
-header {
-    background: var(--g);
-    color: white;
-    padding: 16px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.logo {
-    font-size: 26px;
-    font-weight: bold;
-}
-
-nav {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-}
-
-.hero {
-    padding: 65px 8%;
-    background: linear-gradient(120deg, var(--p), white);
-}
-
-.hero h1 {
-    font-size: clamp(34px, 5vw, 52px);
-    color: var(--g);
-    margin: 0;
-}
-
-.hero p {
-    max-width: 680px;
-    line-height: 1.6;
-    color: #65736b;
-}
-
-.wrap {
-    max-width: 1150px;
-    margin: auto;
-    padding: 35px 18px;
-}
-
-h2 {
-    color: var(--g);
-}
-
-.panel, .auth {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 17px;
-    padding: 23px;
-    box-shadow: 0 8px 25px #00000008;
-}
-
-.auth {
-    width: min(450px, 100%);
-}
-
-.auth-screen {
-    min-height: 75vh;
-    display: grid;
-    place-items: center;
-    padding: 25px;
-    background: var(--p);
-}
-
-.tabs, .actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 12px 0;
-}
-
-.field label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 7px;
-}
-
-.field input,
-.field select,
-.field textarea,
-.filters input,
-.filters select,
-.auth input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    margin-bottom: 14px;
-}
-
-.field textarea {
-    min-height: 90px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-}
-
-.full {
-    grid-column: 1 / -1;
-}
-
-.photo {
-    background: var(--p);
-    padding: 18px;
-    border-radius: 13px;
-    margin-top: 18px;
-}
-
-.preview {
-    max-width: 350px;
-    margin-top: 12px;
-}
-
-.preview img {
-    width: 100%;
-    max-height: 230px;
-    object-fit: cover;
-    border-radius: 10px;
-}
-
-.filters {
-    display: grid;
-    grid-template-columns: 1fr 210px;
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-}
-
-.card {
-    position: relative;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-    background: white;
-    cursor: pointer;
-}
-
-.card img {
-    width: 100%;
-    height: 205px;
-    object-fit: cover;
-}
-
-.cardbody {
-    padding: 15px;
-}
-
-.card h3 {
-    color: var(--g);
-    margin: 8px 0;
-}
-
-.price {
-    font-size: 19px;
-    font-weight: bold;
-}
-
-.ribbon {
-    position: absolute;
-    top: 20px;
-    left: -8px;
-    background: #b42318;
-    color: white;
-    font-size: 22px;
-    font-weight: 900;
-    padding: 8px 24px;
-    transform: rotate(-8deg);
-}
-
-.tag {
-    display: inline-block;
-    border-radius: 20px;
-    padding: 5px 9px;
-    background: var(--p);
-    color: var(--g);
-    font-weight: bold;
-    font-size: 12px;
-}
-
-.sold {
-    background: #ffebea;
-    color: #b42318;
-}
-
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #000b;
-    z-index: 10;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.modal.open {
-    display: flex;
-}
-
-.modalbox {
-    position: relative;
-    background: white;
-    border-radius: 16px;
-    max-width: 1000px;
-    width: 100%;
-    max-height: 90vh;
-    overflow: auto;
-}
-
-.detail {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-}
-
-.detailpic {
-    background: #f1f5f2;
-    min-height: 400px;
-    display: grid;
-    place-items: center;
-}
-
-.detailpic img {
-    width: 100%;
-    height: 100%;
-    max-height: 600px;
-    object-fit: contain;
-}
-
-.detailtext {
-    padding: 28px;
-}
-
-.close {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    border-radius: 50%;
-    background: white;
-    font-size: 22px;
-    padding: 7px 13px;
-    z-index: 2;
-}
-
-footer {
-    text-align: center;
-    background: var(--g);
-    color: white;
-    padding: 22px;
-    margin-top: 45px;
-}
-
-#toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #17251d;
-    color: white;
-    padding: 12px 18px;
-    border-radius: 9px;
-    display: none;
-    z-index: 30;
-}
-
-@media(max-width:760px) {
-    .cards {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .detail {
-        grid-template-columns: 1fr;
-    }
-
-    .detailpic {
-        height: 280px;
-        min-height: 0;
-    }
-}
-
-@media(max-width:550px) {
-    .grid, .filters, .cards {
-        grid-template-columns: 1fr;
-    }
-
-    .hero {
-        padding: 45px 7%;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<header>
-    <div class="logo">♻ ReBuild</div>
-
-    <nav id="nav" class="hidden">
-        <a href="#explore">Explore</a>
-        <a href="#share">Share Materials</a>
-        <a href="#mine">My Listings</a>
-        <span id="who"></span>
-        <button class="soft" id="logout">Log out</button>
-    </nav>
-</header>
-
-<!-- LOGIN AND SIGNUP -->
-
-<section id="authScreen" class="auth-screen">
-
-<div class="auth">
-
-<h1 style="color:var(--g)">
-Welcome to ReBuild ♻
-</h1>
-
-<p>Login or create an account to continue.</p>
-
-<div class="tabs">
-    <button id="loginTab" class="primary">Login</button>
-    <button id="signupTab" class="soft">Sign up</button>
-</div>
-
-<label>Email</label>
-<input id="email" type="email"
-placeholder="you@example.com">
-
-<label>Password</label>
-<input id="password" type="password"
-placeholder="At least 6 characters">
-
-<button id="emailGo" class="primary"
-style="width:100%">Login</button>
-
-<p style="text-align:center">— or —</p>
-
-<button id="google" class="soft"
-style="width:100%">
-Continue with Google
-</button>
-
-<hr>
-
-<label>Phone number with country code</label>
-<input id="phone" placeholder="+919876543210">
-
-<div id="recaptcha-container"></div>
-
-<button id="sendOtp" class="soft"
-style="width:100%">
-Send OTP
-</button>
-
-<div id="otpArea" class="hidden">
-    <input id="otp" placeholder="Enter OTP">
-
-    <button id="verifyOtp" class="primary"
-    style="width:100%">
-    Verify OTP
-    </button>
-</div>
-
-<p id="authMsg"></p>
-
-<small>
-Enable Email/Password, Google and Phone providers
-in Firebase Authentication.
-</small>
-
-</div>
-</section>
-
-<!-- MAIN WEBSITE -->
-
-<div id="app" class="hidden">
-
-<section class="hero">
-
-<h1>Give Waste a Second Life!</h1>
-
-<p>
-One person's unused material can become another
-person's resource. ReBuild connects people who can
-reuse, repair or transform materials.
-</p>
-
-<a href="#explore">
-<button class="primary">
-Explore Materials
-</button>
-</a>
-
-</section>
-
-<main class="wrap">
-
-<!-- SHARE MATERIAL -->
-
-<section id="share">
-
-<h2>Share Your Material</h2>
-
-<p>
-Add item details, price, contact number, address and photo.
-</p>
-
-<form id="form" class="panel">
-
-<div class="grid">
-
-<div class="field">
-<label>Material name *</label>
-<input name="name" required maxlength="60"
-placeholder="e.g. Wooden blocks">
-</div>
-
-<div class="field">
-<label>Category *</label>
-<select name="category" required>
-<option value="">Select category</option>
-<option>Wood</option>
-<option>Electronics</option>
-<option>Fabric</option>
-<option>Plastic</option>
-<option>Paper</option>
-<option>Other</option>
-</select>
-</div>
-
-<div class="field">
-<label>Quantity</label>
-<input name="quantity"
-placeholder="e.g. 4 pieces">
-</div>
-
-<div class="field">
-<label>Cost (₹) *</label>
-<input name="price" type="number"
-min="0" step=".01" required
-placeholder="0 for free">
-</div>
-
-<div class="field">
-<label>Contact phone *</label>
-<input name="contact_phone" required
-placeholder="+91 9876543210">
-</div>
-
-<div class="field">
-<label>Full address *</label>
-<input name="address" required maxlength="180"
-placeholder="Street, area, city, PIN code">
-</div>
-
-<div class="field full">
-<label>Description *</label>
-<textarea name="description" required
-maxlength="500"
-placeholder="Describe condition and details">
-</textarea>
-</div>
-
-</div>
-
-<!-- PHOTO UPLOAD -->
-
-<div class="photo">
-
-<h3>📷 Upload Your Material Photo *</h3>
-
-<p>
-Take a new photo or choose one from your device.
-</p>
-
-<div class="actions">
-
-<button type="button" class="soft" id="camera">
-📸 Take a photo
-</button>
-
-<button type="button" class="soft" id="gallery">
-🖼 Upload from device
-</button>
-
-</div>
-
-<input id="cameraFile"
-class="hidden"
-type="file"
-accept="image/*"
-capture="environment">
-
-<input id="galleryFile"
-class="hidden"
-type="file"
-accept="image/jpeg,image/png,image/webp">
-
-<div id="preview" class="preview hidden">
-
-<img id="previewImg">
-
-<p id="fileName"></p>
-
-<button type="button" id="remove"
-class="danger">
-Remove photo
-</button>
-
-</div>
-</div>
-
-<p>
-<button id="share" class="primary">
-♻ Share Material
-</button>
-</p>
-
-<p id="formMsg"></p>
-
-</form>
-</section>
-
-<!-- EXPLORE MATERIALS -->
-
-<section id="explore" style="margin-top:55px">
-
-<h2>Available Materials</h2>
-
-<p>
-Click any image to view full details and contact the seller.
-</p>
-
-<div class="filters">
-
-<input id="search"
-placeholder="Search materials or address">
-
-<select id="category">
-<option>All</option>
-<option>Wood</option>
-<option>Electronics</option>
-<option>Fabric</option>
-<option>Plastic</option>
-<option>Paper</option>
-<option>Other</option>
-</select>
-
-</div>
-
-<div id="cards" class="cards">
-Loading...
-</div>
-
-</section>
-
-<!-- MY LISTINGS -->
-
-<section id="mine" style="margin-top:55px">
-
-<h2>My Listings</h2>
-
-<p>
-Manage your items: mark SOLD or delete a listing.
-</p>
-
-<div id="myCards" class="cards"></div>
-
-</section>
-
-</main>
-</div>
-
-<!-- PRODUCT DETAILS POPUP -->
-
-<div id="modal" class="modal">
-
-<div class="modalbox">
-
-<button class="close" id="close">×</button>
-
-<div id="details"></div>
-
-</div>
-</div>
-
-<div id="toast"></div>
-
-<footer>
-© 2026 ReBuild | Give Waste a Second Life!
-</footer>
-
-<!-- FIREBASE -->
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
-<script>
-
-// FIREBASE CONFIGURATION
-// Replace with your own Firebase Web App details.
-
-const firebaseConfig = {
-    apiKey: "PASTE_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    appId: "PASTE_APP_ID"
-};
-
-// BACKEND URL
-// Replace with your actual deployed backend URL.
-
-const API_BASE = "https://YOUR-BACKEND-URL";
-
-firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-
-let confirmOtp = null;
-let photo = null;
-let mode = "login";
-
-const $ = id => document.getElementById(id);
-
-const say = text => {
-    $("toast").textContent = text;
-    $("toast").style.display = "block";
-
-    setTimeout(() => {
-        $("toast").style.display = "none";
-    }, 3500);
-};
-
-// Escape HTML
-const esc = value =>
-    String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    }[c]));
-
-// Image URL
-const imgUrl = path =>
-    path
-        ? (path.startsWith("http") ? path : API_BASE + path)
-        : "";
-
-// Price
-const cash = amount =>
-    Number(amount) === 0
-        ? "Free"
-        : "₹" + Number(amount || 0).toLocaleString("en-IN");
-
-// API REQUEST
-async function api(url, options = {}) {
-
-    const user = auth.currentUser;
-
-    const headers = {
-        ...(options.headers || {})
-    };
-
-    if (user) {
-        headers.Authorization =
-            "Bearer " + await user.getIdToken();
-    }
-
-    const response = await fetch(
-        API_BASE + url,
-        {
-            ...options,
-            headers
-        }
-    );
-
-    const data = await response.json()
-        .catch(() => ({
-            error: "Invalid server response"
-        }));
-
-    if (!response.ok) {
-        throw Error(data.error || "Request failed");
-    }
-
-    return data;
-}
-
-// LOGIN TAB
-$("loginTab").onclick = () => {
-
-    mode = "login";
-
-    $("loginTab").className = "primary";
-    $("signupTab").className = "soft";
-
-    $("emailGo").textContent = "Login";
-};
-
-// SIGNUP TAB
-$("signupTab").onclick = () => {
-
-    mode = "signup";
-
-    $("signupTab").className = "primary";
-    $("loginTab").className = "soft";
-
-    $("emailGo").textContent = "Create account";
-};
-
-// EMAIL LOGIN / SIGNUP
-$("emailGo").onclick = async () => {
-
-    try {
-
-        const email = $("email").value.trim();
-        const password = $("password").value;
-
-        if (mode === "signup") {
-
-            await auth.createUserWithEmailAndPassword(
-                email,
-                password
-            );
-
-        } else {
-
-            await auth.signInWithEmailAndPassword(
-                email,
-                password
-            );
-        }
-
-    } catch (error) {
-
-        $("authMsg").textContent = error.message;
-    }
-};
-
-// GOOGLE LOGIN
-$("google").onclick = async () => {
-
-    try {
-
-        const provider =
-            new firebase.auth.GoogleAuthProvider();
-
-        await auth.signInWithPopup(provider);
-
-    } catch (error) {
-
-        $("authMsg").textContent = error.message;
-    }
-};
-
-// PHONE OTP
-$("sendOtp").onclick = async () => {
-
-    try {
-
-        if (!window.verifier) {
-
-            window.verifier =
-                new firebase.auth.RecaptchaVerifier(
-                    "recaptcha-container",
-                    {
-                        size: "normal"
-                    }
-                );
-        }
-
-        confirmOtp = await auth.signInWithPhoneNumber(
-            $("phone").value.trim(),
-            window.verifier
-        );
-
-        $("otpArea").classList.remove("hidden");
-
-        $("authMsg").textContent = "OTP sent.";
-
-    } catch (error) {
-
-        $("authMsg").textContent = error.message;
-    }
-};
-
-// VERIFY OTP
-$("verifyOtp").onclick = async () => {
-
-    try {
-
-        await confirmOtp.confirm(
-            $("otp").value.trim()
-        );
-
-    } catch (error) {
-
-        $("authMsg").textContent = error.message;
-    }
-};
-
-// LOGOUT
-$("logout").onclick = () => auth.signOut();
-
-// LOGIN STATE
-auth.onAuthStateChanged(async user => {
-
-    $("authScreen").classList.toggle("hidden", !!user);
-
-    $("app").classList.toggle("hidden", !user);
-
-    $("nav").classList.toggle("hidden", !user);
-
-    if (user) {
-
-        $("who").textContent =
-            user.displayName ||
-            user.email ||
-            user.phoneNumber ||
-            "Account";
-
-        await reload();
-    }
+const express = require("express");
+const session = require("express-session");
+const bcrypt = require("bcryptjs");
+const Database = require("better-sqlite3");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+
+const app = express();
+const db = new Database("rebuild.db");
+
+fs.mkdirSync("uploads", { recursive: true });
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ username TEXT UNIQUE,
+ password TEXT
+);
+CREATE TABLE IF NOT EXISTS materials (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ owner INTEGER,
+ name TEXT,
+ category TEXT,
+ quantity TEXT,
+ price TEXT,
+ phone TEXT,
+ address TEXT,
+ description TEXT,
+ image TEXT,
+ status TEXT DEFAULT 'Available'
+);
+`);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(session({
+ secret: process.env.SESSION_SECRET || "change-this-secret-before-deploying",
+ resave: false,
+ saveUninitialized: false,
+ cookie: { httpOnly: true, sameSite: "lax" }
+}));
+
+app.use("/uploads", express.static("uploads"));
+
+const upload = multer({
+ storage: multer.diskStorage({
+  destination: "uploads/",
+  filename: (req, file, cb) =>
+   cb(null, Date.now() + "-" + Math.random().toString(36).slice(2) + path.extname(file.originalname))
+ }),
+ limits: { fileSize: 5 * 1024 * 1024 },
+ fileFilter: (req, file, cb) =>
+  cb(null, ["image/jpeg", "image/png", "image/webp"].includes(file.mimetype))
 });
 
-// SELECT PHOTO
-function selectPhoto(file) {
-
-    if (!file) return;
-
-    if (
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-        file.size > 5 * 1024 * 1024
-    ) {
-
-        say("Choose JPG, PNG or WEBP below 5 MB.");
-
-        return;
-    }
-
-    photo = file;
-
-    $("previewImg").src = URL.createObjectURL(file);
-
-    $("fileName").textContent = file.name;
-
-    $("preview").classList.remove("hidden");
-}
-
-// CAMERA BUTTON
-$("camera").onclick = () => {
-    $("cameraFile").click();
+const loginRequired = (req, res, next) => {
+ if (!req.session.user) return res.status(401).json({ error: "Login required" });
+ next();
 };
 
-// GALLERY BUTTON
-$("gallery").onclick = () => {
-    $("galleryFile").click();
-};
-
-// CAMERA FILE CHANGE
-$("cameraFile").onchange = event => {
-    selectPhoto(event.target.files[0]);
-};
-
-// GALLERY FILE CHANGE
-$("galleryFile").onchange = event => {
-    selectPhoto(event.target.files[0]);
-};
-
-// REMOVE PHOTO
-$("remove").onclick = () => {
-
-    photo = null;
-
-    $("cameraFile").value = "";
-    $("galleryFile").value = "";
-
-    $("preview").classList.add("hidden");
-};
-
-// SHARE MATERIAL
-$("form").onsubmit = async event => {
-
-    event.preventDefault();
-
-    if (!photo) {
-
-        $("formMsg").textContent =
-            "Please take or upload a photo.";
-
-        return;
-    }
-
-    const button = $("share");
-
-    button.disabled = true;
-    button.textContent = "Uploading...";
-
-    try {
-
-        const formData = new FormData(event.target);
-
-        formData.append("image", photo);
-
-        await api(
-            "/api/materials",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
-
-        event.target.reset();
-
-        photo = null;
-
-        $("preview").classList.add("hidden");
-
-        $("formMsg").textContent =
-            "Material shared successfully!";
-
-        await reload();
-
-    } catch (error) {
-
-        $("formMsg").textContent =
-            error.message + " — check backend URL/server.";
-
-    } finally {
-
-        button.disabled = false;
-
-        button.textContent = "♻ Share Material";
-    }
-};
-
-// RELOAD MATERIALS
-async function reload() {
-
-    await loadPublic();
-
-    await loadMine();
-}
-
-// LOAD PUBLIC MATERIALS
-async function loadPublic() {
-
-    try {
-
-        const query = new URLSearchParams({
-            q: $("search").value,
-            category: $("category").value
-        });
-
-        const materials = await api(
-            "/api/materials?" + query
-        );
-
-        draw(materials, $("cards"));
-
-    } catch (error) {
-
-        $("cards").textContent =
-            "Unable to load: " + error.message;
-    }
-}
-
-// LOAD MY MATERIALS
-async function loadMine() {
-
-    try {
-
-        const materials = await api(
-            "/api/my-materials"
-        );
-
-        draw(materials, $("myCards"));
-
-    } catch (error) {
-
-        $("myCards").textContent = error.message;
-    }
-}
-
-// DISPLAY MATERIAL CARDS
-function draw(materials, target) {
-
-    if (!materials.length) {
-
-        target.innerHTML = "<p>No listings yet.</p>";
-
-        return;
-    }
-
-    target.innerHTML = materials.map(item => `
-
-        <article class="card" data-id="${item.id}">
-
-            ${
-                item.status === "sold"
-                ? '<div class="ribbon">SOLD</div>'
-                : ""
-            }
-
-            <img
-                src="${esc(imgUrl(item.image_path))}"
-                alt="${esc(item.name)}"
-            >
-
-            <div class="cardbody">
-
-                <small>${esc(item.category)}</small>
-
-                <h3>${esc(item.name)}</h3>
-
-                <div class="price">
-                    ${cash(item.price)}
-                </div>
-
-                <p>${esc(item.address)}</p>
-
-                <span class="tag ${
-                    item.status === "sold" ? "sold" : ""
-                }">
-
-                    ${
-                        item.status === "sold"
-                        ? "SOLD"
-                        : "AVAILABLE"
-                    }
-
-                </span>
-
-            </div>
-
-        </article>
-
-    `).join("");
-
-    target.querySelectorAll(".card").forEach(card => {
-
-        card.onclick = () => {
-            openItem(Number(card.dataset.id));
-        };
-
-    });
-}
-
-// OPEN MATERIAL DETAILS
-async function openItem(id) {
-
-    try {
-
-        const item = await api(
-            "/api/materials/" + id
-        );
-
-        const owner =
-            auth.currentUser.uid === item.owner_uid;
-
-        $("details").innerHTML = `
-
-            <div class="detail">
-
-                <div class="detailpic">
-
-                    <img
-                        src="${esc(imgUrl(item.image_path))}"
-                        alt="${esc(item.name)}"
-                    >
-
-                </div>
-
-                <div class="detailtext">
-
-                    <span class="tag ${
-                        item.status === "sold" ? "sold" : ""
-                    }">
-
-                        ${
-                            item.status === "sold"
-                            ? "SOLD"
-                            : "AVAILABLE"
-                        }
-
-                    </span>
+app.post("/api/register", async (req, res) => {
+ const { username, password } = req.body;
+ if (!/^[a-zA-Z0-9_]{3,20}$/.test(username || "") || !password || password.length < 8)
+  return res.status(400).json({ error: "Use a 3–20 character username and password of at least 8 characters." });
+
+ try {
+  const hash = await bcrypt.hash(password, 12);
+  const result = db.prepare("INSERT INTO users(username,password) VALUES(?,?)").run(username, hash);
+  req.session.regenerate(err => {
+   if (err) return res.status(500).json({ error: "Session error" });
+   req.session.user = result.lastInsertRowid;
+   req.session.username = username;
+   res.json({ message: "Account created!" });
+  });
+ } catch {
+  res.status(409).json({ error: "Username already exists." });
+ }
+});
+
+app.post("/api/login", async (req, res) => {
+ const user = db.prepare("SELECT * FROM users WHERE username=?").get(req.body.username);
+ if (!user || !(await bcrypt.compare(req.body.password || "", user.password)))
+  return res.status(401).json({ error: "Incorrect username or password." });
+
+ req.session.regenerate(err => {
+  if (err) return res.status(500).json({ error: "Login failed" });
+  req.session.user = user.id;
+  req.session.username = user.username;
+  res.json({ message: "Welcome back!" });
+ });
+});
+
+app.post("/api/logout", loginRequired, (req, res) => {
+ req.session.destroy(() => res.json({ message: "Logged out" }));
+});
+
+app.get("/api/me", (req, res) =>
+ res.json({ loggedIn: !!req.session.user, username: req.session.username || "" })
+);
+
+app.get("/api/materials", (req, res) => {
+ const q = "%" + (req.query.q || "") + "%";
+ res.json(db.prepare(`
+ SELECT m.*, u.username AS seller FROM materials m
+ JOIN users u ON u.id=m.owner
+ WHERE m.name LIKE ? OR m.category LIKE ? OR m.address LIKE ?
+ ORDER BY m.id DESC
+ `).all(q, q, q));
+});
+
+app.get("/api/materials/:id", (req, res) => {
+ const item = db.prepare("SELECT * FROM materials WHERE id=?").get(req.params.id);
+ if (!item) return res.status(404).json({ error: "Not found" });
+ res.json(item);
+});
+
+app.post("/api/materials", loginRequired, upload.single("image"), (req, res) => {
+ const { name, category, quantity, price, phone, address, description } = req.body;
+ if (!name) return res.status(400).json({ error: "Material name required" });
+ const result = db.prepare(`
+ INSERT INTO materials(owner,name,category,quantity,price,phone,address,description,image)
+ VALUES(?,?,?,?,?,?,?,?,?)
+ `).run(req.session.user,name,category,quantity,price,phone,address,description,
+ req.file ? "/uploads/" + req.file.filename : "");
+ res.json({ message: "Material uploaded", id: result.lastInsertRowid });
+});
+
+app.put("/api/materials/:id", loginRequired, upload.single("image"), (req, res) => {
+ const item = db.prepare("SELECT * FROM materials WHERE id=? AND owner=?")
+ .get(req.params.id, req.session.user);
+ if (!item) return res.status(403).json({ error: "You cannot edit this listing" });
+
+ const b = req.body;
+ const image = req.file ? "/uploads/" + req.file.filename : item.image;
+ db.prepare(`UPDATE materials SET name=?,category=?,quantity=?,price=?,phone=?,address=?,description=?,image=? WHERE id=? AND owner=?`)
+ .run(b.name || item.name,b.category ?? item.category,b.quantity ?? item.quantity,
+ b.price ?? item.price,b.phone ?? item.phone,b.address ?? item.address,
+ b.description ?? item.description,image,item.id,req.session.user);
+
+ if (req.file && item.image) {
+  const old = path.join("uploads", path.basename(item.image));
+  if (fs.existsSync(old)) fs.unlinkSync(old);
+ }
+ res.json({ message: "Updated" });
+});
+
+app.patch("/api/materials/:id", loginRequired, (req, res) => {
+ if (!["Sold","Available"].includes(req.body.status))
+  return res.status(400).json({ error: "Invalid status" });
+ const result = db.prepare("UPDATE materials SET status=? WHERE id=? AND owner=?")
+ .run(req.body.status,req.params.id,req.session.user);
+ if (!result.changes) return res.status(403).json({ error: "Not your listing" });
+ res.json({ message: "Status updated" });
+});
+
+app.delete("/api/materials/:id", loginRequired, (req, res) => {
+ const item = db.prepare("SELECT * FROM materials WHERE id=? AND owner=?")
+ .get(req.params.id,req.session.user);
+ if (!item) return res.status(403).json({ error: "Not your listing" });
+ db.prepare("DELETE FROM materials WHERE id=? AND owner=?").run(item.id,req.session.user);
+ if (item.image) {
+  const file = path.join("uploads",path.basename(item.image));
+  if (fs.existsSync(file)) fs.unlinkSync(file);
+ }
+ res.json({ message: "Deleted" });
+});
+
+app.use(express.static("public"));
+app.listen(3000, () => console.log("ReBuild running on port 3000"));
